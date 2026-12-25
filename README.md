@@ -1,3 +1,4 @@
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Hyaena0hyaena/yapay-zeka-uygulamalari-bl237-final/blob/main/backend/NOTEBOOK_ADI.ipynb)
 # BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici
 
 **Çukurova Üniversitesi — Kozan Meslek Yüksekokulu**  
