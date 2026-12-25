@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BİLGE Akıllı IT Yardım Masası</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Üst Bağlantı Çubuğu -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo" aria-hidden="true">B</div>
+        <div class="brand-text">
+          <h1>BİLGE Akıllı IT Yardım Masası</h1>
+          <p>Anlamsal Arıza Eşleştirici ve Tekrarlayan Kayıt Analizi</p>
+        </div>
+      </div>
+
+      <div class="topbar-connection">
+        <div class="api-input-group">
+          <label for="apiUrlInput" class="sr-only">Colab API Adresi</label>
+          <input
+            type="url"
+            id="apiUrlInput"
+            class="input-control api-url-input"
+            placeholder="Colab API Adresi (ör. https://ornek.trycloudflare.com)"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button type="button" id="testConnectionBtn" class="btn btn-secondary">
+            <span class="btn-label">Bağlantıyı Test Et</span>
+          </button>
+        </div>
+
+        <div class="connection-status-row" aria-live="polite">
+          <span id="connectionBadge" class="status-badge status-idle">Bağlantı Test Edilmedi</span>
+          <div id="connectionMeta" class="connection-meta hidden"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Genel Hata / Bilgilendirme Banner Alanı -->
+    <div id="globalAlert" class="alert-banner alert-error hidden" role="alert" aria-live="assertive">
+      <div class="alert-body">
+        <strong id="globalAlertTitle">Hata</strong>
+        <p id="globalAlertMessage"></p>
+      </div>
+      <button type="button" id="closeGlobalAlertBtn" class="alert-close" aria-label="Uyarıyı kapat">&times;</button>
+    </div>
+
+    <!-- Ana İki Sütunlu Çalışma Alanı -->
+    <main class="workspace-grid">
+      <!-- 2. Sol Panel: Arıza Girişi ve Ayarlar -->
+      <section class="panel input-panel" aria-labelledby="inputPanelHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="inputPanelHeading">Arıza Girişi ve Parametreler</h2>
+            <p class="panel-subtitle">Kullanıcının arıza bildirimini günlük dille girin veya hazır senaryo seçin.</p>
+          </div>
+          <span id="charCount" class="pill pill-muted">0 karakter</span>
+        </div>
+
+        <div class="form-group">
+          <label for="issueTextarea" class="field-label">Arıza Açıklaması</label>
+          <textarea
+            id="issueTextarea"
+            class="textarea-control"
+            rows="6"
+            placeholder="Örn: Kat koridorundaki ağ yazıcısı açık ama bilgisayarlarda çevrimdışı görünüyor, çıktı alamıyoruz..."
+          ></textarea>
+          <div class="field-hint">Kısayol: Hızlı analiz için <strong>Ctrl + Enter</strong> tuşlarını kullanabilirsiniz.</div>
+        </div>
+
+        <div class="scenarios-section">
+          <div class="section-mini-title">Hazır Test Senaryoları (Tek Tıkla Doldur)</div>
+          <div class="scenario-buttons" id="scenarioButtons">
+            <button type="button" class="btn-chip" data-scenario="dogrudan">
+              <span class="chip-dot dot-sky"></span>Doğrudan Eşleşme
+            </button>
+            <button type="button" class="btn-chip" data-scenario="parafraz">
+              <span class="chip-dot dot-indigo"></span>Günlük Dil / Parafraz
+            </button>
+            <button type="button" class="btn-chip" data-scenario="yazim">
+              <span class="chip-dot dot-amber"></span>Yazım Hatalı
+            </button>
+            <button type="button" class="btn-chip" data-scenario="tekrarlayan">
+              <span class="chip-dot dot-orange"></span>Tekrarlayan Arıza
+            </button>
+            <button type="button" class="btn-chip" data-scenario="konudisi">
+              <span class="chip-dot dot-rose"></span>Konu Dışı Test
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="confidenceSlider" class="field-label">Güven Eşiği (%)</label>
+              <span id="confidenceValue" class="value-badge">%45</span>
+            </div>
+            <input type="range" id="confidenceSlider" class="range-control" min="20" max="85" step="1" value="45">
+            <div class="range-scale"><span>%20</span><span>Varsayılan: %45</span><span>%85</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="repeatSlider" class="field-label">Tekrar Eşiği (%)</label>
+              <span id="repeatValue" class="value-badge">%65</span>
+            </div>
+            <input type="range" id="repeatSlider" class="range-control" min="40" max="90" step="1" value="65">
+            <div class="range-scale"><span>%40</span><span>Varsayılan: %65</span><span>%90</span></div>
+          </div>
+
+          <div class="select-group">
+            <label for="topKSelect" class="field-label">Gösterilecek Çözüm Sayısı (top_k)</label>
+            <select id="topKSelect" class="select-control">
+              <option value="1">1 çözüm kartı</option>
+              <option value="2">2 çözüm kartı</option>
+              <option value="3" selected>3 çözüm kartı (Varsayılan)</option>
+              <option value="4">4 çözüm kartı</option>
+              <option value="5">5 çözüm kartı</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg">
+            <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
+            <span id="analyzeBtnText">Arızayı Analiz Et</span>
+          </button>
+          <button type="button" id="clearInputBtn" class="btn btn-ghost">Temizle</button>
+        </div>
+      </section>
+
+      <!-- 3. Sağ Panel: Analiz Sonuçları -->
+      <section class="panel results-panel" aria-labelledby="resultsPanelHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="resultsPanelHeading">Analiz Sonuçları</h2>
+            <p class="panel-subtitle">Anlamsal eşleşme skorları, çözüm adımları, kategori dağılımı ve karşılaştırma.</p>
+          </div>
+          <span id="lastDecisionPill" class="pill pill-muted hidden"></span>
+        </div>
+
+        <!-- Başlangıç Boş Durumu -->
+        <div id="emptyResultsState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">&#9881;</div>
+          <h3>Henüz bir analiz çalıştırılmadı</h3>
+          <p>
+            Üst çubuğa Google Colab üzerinden aldığınız <strong>Cloudflare Tunnel</strong> adresini yapıştırıp
+            bağlantıyı test edin; ardından sol panelden bir arıza açıklaması girerek anlamsal eşleştirmeyi başlatın.
+          </p>
+        </div>
+
+        <!-- Yükleniyor Durumu -->
+        <div id="loadingResultsState" class="loading-state hidden" aria-live="polite">
+          <div class="loader-ring" aria-hidden="true"></div>
+          <h3>BİLGE Embedding modeli metni analiz ediyor...</h3>
+          <p>Çözüm kataloğu, kategori prototipleri ve geçmiş destek kayıtları kosinüs benzerliğiyle taranıyor.</p>
+        </div>
+
+        <!-- Dinamik Sonuç İçeriği -->
+        <div id="resultsContainer" class="results-content hidden"></div>
+      </section>
+    </main>
+
+    <!-- 4. Alt Bölüm: Kayıt Geçmişi ve Dışa Aktarma -->
+    <section class="panel history-panel" aria-labelledby="historyPanelHeading">
+      <div class="panel-header history-header">
+        <div class="history-title-wrap">
+          <h2 id="historyPanelHeading">Yerel Destek Kayıt Geçmişi</h2>
+          <span id="historyCountBadge" class="pill pill-sky">0 kayıt</span>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">CSV İndir</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">JSON İndir</button>
+          <button type="button" id="clearHistoryBtn" class="btn btn-danger-outline btn-sm">Geçmişi Temizle</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Açıklama Özeti</th>
+              <th>Kategori</th>
+              <th>Skor</th>
+              <th>Karar / Durum</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr class="empty-row">
+              <td colspan="5">Henüz kaydedilmiş destek kaydı bulunmuyor.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Çukurova Üniversitesi Kozan MYO • BL237 Yapay Zeka Uygulamaları Final Projesi</span>
+      <span>BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici</span>
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

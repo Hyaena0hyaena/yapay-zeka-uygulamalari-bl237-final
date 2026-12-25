@@ -1,0 +1,142 @@
+[
+  {
+    "id": "T01",
+    "grup": "Doğrudan / Temiz",
+    "aciklama": "Bilgisayar yoğun işlem yaparken çok yüksek fan sesi çıkarıyor, aşırı ısınıyor ve bir süre sonra aniden kapanıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Donanım",
+    "beklenen_tekrar": null,
+    "not": "DON-003 (İşlemci aşırı ısınması ve ani kapanma) doğrudan eşleşme testi."
+  },
+  {
+    "id": "T02",
+    "grup": "Doğrudan / Temiz",
+    "aciklama": "Bilgisayar her açılışta güncellemeler yapılandırılıyor ekranında uzun süre bekliyor, sonra değişiklikler geri alınıyor deyip tekrar başlıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "İşletim Sistemi / İmaj",
+    "beklenen_tekrar": null,
+    "not": "OSI-005 (İşletim sistemi güncelleme döngüsü) doğrudan eşleşme testi."
+  },
+  {
+    "id": "T03",
+    "grup": "Doğrudan / Temiz",
+    "aciklama": "Ağ yazıcısında baskı başlatıldığında kağıt tepsiden düzgün çekilmiyor, yarıda buruşuyor ve yazıcı ekranında kağıt sıkıştı uyarısı çıkıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Ağ Yazıcısı",
+    "beklenen_tekrar": null,
+    "not": "YAZ-002 (Yazıcıda kağıt sıkışması ve besleme hatası) doğrudan eşleşme testi."
+  },
+  {
+    "id": "T04",
+    "grup": "Günlük Dil / Parafraz",
+    "aciklama": "Üç kez yanlış şifre tuşlayınca resmi yazıları onayladığımız dijital anahtar tamamen kilitlendi, artık hiçbir işlem yapamıyoruz.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "E-İmza / Sertifika",
+    "beklenen_tekrar": null,
+    "not": "EIM-003 (PIN bloke) için teknik anahtar kelimeler olmadan günlük dil parafraz testi."
+  },
+  {
+    "id": "T05",
+    "grup": "Günlük Dil / Parafraz",
+    "aciklama": "Bina girişindeki gözetleme lensi gündüz pırıl pırıl gösteriyor ama hava karardığında hiçbir şey seçilmiyor, her yer bembeyaz parlıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "CCTV / Kamera",
+    "beklenen_tekrar": null,
+    "not": "CCTV-003 (Gece görüş / IR sorunu) için günlük dil parafraz testi."
+  },
+  {
+    "id": "T06",
+    "grup": "Günlük Dil / Parafraz",
+    "aciklama": "Masadaki kasanın açma tuşuna defalarca basmamıza rağmen ne bir lamba yanıyor ne de en ufak bir çıt sesi çıkıyor, cihaz tamamen ölü.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Donanım",
+    "beklenen_tekrar": null,
+    "not": "DON-001 (Bilgisayar güç almıyor) için günlük dil parafraz testi."
+  },
+  {
+    "id": "T07",
+    "grup": "Günlük Dil / Parafraz",
+    "aciklama": "Sabah parolayı girdikten sonra masaüstünün gelmesi neredeyse beş dakika sürüyor, klasörlere tıklayınca saatlerce bekliyorum.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "İşletim Sistemi / İmaj",
+    "beklenen_tekrar": null,
+    "not": "OSI-006 (Yavaş açılış ve performans düşüşü) için günlük dil parafraz testi."
+  },
+  {
+    "id": "T08",
+    "grup": "Yazım Hatalı / Günlük",
+    "aciklama": "guvenlk kayt cihzi canli izleniyo ama gecms gunlern kaytlari bulunmyo disk hatas veriyo",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "CCTV / Kamera",
+    "beklenen_tekrar": null,
+    "not": "CCTV-002 (NVR kayıt yapmama) için yazım hatalı günlük dil testi."
+  },
+  {
+    "id": "T09",
+    "grup": "Yazım Hatalı / Günlük",
+    "aciklama": "yazcidan ckan sayflar cok sluk cikiyo uzernde siyah cizgler ve lekelr var tonr bitms olablr",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Ağ Yazıcısı",
+    "beklenen_tekrar": null,
+    "not": "YAZ-004 (Soluk/çizgili baskı) için yazım hatalı günlük dil testi."
+  },
+  {
+    "id": "T10",
+    "grup": "Tekrarlayan Arıza",
+    "aciklama": "Koridordaki ortak ağ yazıcısı açık ve kabloları bağlı olmasına rağmen bilgisayarlardan yazdır dediğimizde çevrimdışı görünüyor, belge çıkmıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Ağ Yazıcısı",
+    "beklenen_tekrar": true,
+    "not": "gecmis_kayitlar.json içindeki TCK-101, TCK-107 ve TCK-113 (YAZ-001) kayıtlarıyla tekrarlayan arıza tespiti testi."
+  },
+  {
+    "id": "T11",
+    "grup": "Tekrarlayan Arıza",
+    "aciklama": "USB akıllı kart e-imza okuyucusunu bilgisayara taktım fakat ışık yanmıyor, imza uygulaması kartı algılamıyor ve bulunamadı uyarısı veriyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "E-İmza / Sertifika",
+    "beklenen_tekrar": true,
+    "not": "gecmis_kayitlar.json içindeki TCK-103, TCK-109 ve TCK-114 (EIM-001) kayıtlarıyla tekrarlayan arıza tespiti testi."
+  },
+  {
+    "id": "T12",
+    "grup": "Konu Dışı / Düşük Güven",
+    "aciklama": "Bugün yemekhanede öğle menüsünde hangi yemekler çıkacak ve servis saat kaçta başlıyor?",
+    "beklenen_http": 200,
+    "beklenen_karar": "dusuk_guven_teknisyene_aktar",
+    "beklenen_kategori": null,
+    "beklenen_tekrar": null,
+    "not": "IT kapsamı dışındaki yemekhane sorusunun güven eşiği altında kalması testi."
+  },
+  {
+    "id": "T13",
+    "grup": "Konu Dışı / Düşük Güven",
+    "aciklama": "Kampüs önünden şehir merkezine giden belediye otobüsü akşam saat kaçta kalkıyor?",
+    "beklenen_http": 200,
+    "beklenen_karar": "dusuk_guven_teknisyene_aktar",
+    "beklenen_kategori": null,
+    "beklenen_tekrar": null,
+    "not": "IT kapsamı dışındaki ulaşım sorusunun güven eşiği altında kalması testi."
+  },
+  {
+    "id": "T14",
+    "grup": "Sınır / Boş Girdi",
+    "aciklama": "   ",
+    "beklenen_http": 400,
+    "beklenen_karar": null,
+    "beklenen_kategori": null,
+    "beklenen_tekrar": null,
+    "not": "Sadece boşluk içeren girdide HTTP 400 doğrulama hatası dönmesi testi."
+  }
+]

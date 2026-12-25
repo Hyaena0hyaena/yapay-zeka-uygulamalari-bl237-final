@@ -1,0 +1,624 @@
+[
+  {
+    "id": "DON-001",
+    "baslik": "Bilgisayar Güç Almıyor ve Hiç Açılmıyor",
+    "kategori": "Donanım",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Güç düğmesine basıldığında kasada hiçbir ışık yanmıyor, fanlar dönmüyor ve cihazdan ses gelmiyor.",
+    "anahtar_kelimeler": [
+      "pc açılmıyor",
+      "güç yok",
+      "elektrik gelmiyor",
+      "psu",
+      "güç kaynağı",
+      "fan dönmüyor"
+    ],
+    "cozum_adimlari": [
+      "1. Prizde elektrik olduğunu farklı bir cihazla doğrulayın ve güç kablosunun her iki ucunu sıkıca oturtun.",
+      "2. Kasa arkasındaki güç kaynağı anahtarının açık konumda olduğunu kontrol edin.",
+      "3. Güç kablosunu söküp açma düğmesine 15 saniye basılı tutarak statik elektriği boşaltın ve tekrar deneyin.",
+      "4. Sorun sürerse yedek bir güç kablosu ve güç kaynağı test cihazı ile PSU çıkış voltajlarını kontrol edin."
+    ]
+  },
+  {
+    "id": "DON-002",
+    "baslik": "RAM veya Ekran Kartı Temassızlığı Nedeniyle Görüntü Gelmiyor",
+    "kategori": "Donanım",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Kasa çalışıyor, fanlar dönüyor ve güç ışığı yanıyor ancak monitöre hiç görüntü gelmiyor; açılışta art arda bip sesi duyulabiliyor.",
+    "anahtar_kelimeler": [
+      "görüntü yok",
+      "ram temassızlığı",
+      "ekran kartı",
+      "bip sesi",
+      "siyah ekran",
+      "sinyal yok"
+    ],
+    "cozum_adimlari": [
+      "1. Monitör kablosunun doğru görüntü çıkışına takılı olduğunu ve monitörün doğru giriş kaynağında bulunduğunu doğrulayın.",
+      "2. Bilgisayarı kapatıp elektriğini kesin; RAM modüllerini yuvalarından çıkarıp temas uçlarını kuru ve tüy bırakmayan bezle temizleyin.",
+      "3. RAM modüllerini tek tek farklı yuvalarda deneyerek arızalı modül veya yuva olup olmadığını belirleyin.",
+      "4. Harici ekran kartı varsa yuvasından söküp tekrar sağlam şekilde oturtun ve ek güç bağlantısını kontrol edin."
+    ]
+  },
+  {
+    "id": "DON-003",
+    "baslik": "İşlemci Aşırı Isınması ve Ani Kapanma",
+    "kategori": "Donanım",
+    "aciliyet": "Orta",
+    "belirtiler": "Bilgisayar yoğun işlem sırasında yüksek fan sesi çıkarıyor, belirgin şekilde yavaşlıyor ve bir süre sonra aniden kapanıyor.",
+    "anahtar_kelimeler": [
+      "aşırı ısınma",
+      "ani kapanma",
+      "fan sesi",
+      "termal macun",
+      "yüksek sıcaklık",
+      "tozlanma"
+    ],
+    "cozum_adimlari": [
+      "1. Kasa içi hava giriş ve çıkış kanallarının engellenmediğini kontrol edin ve biriken tozu basınçlı hava ile temizleyin.",
+      "2. İşlemci ve kasa fanlarının düzgün döndüğünü, kabloların fan kanatlarına temas etmediğini doğrulayın.",
+      "3. BIOS veya donanım izleme aracı üzerinden işlemci sıcaklık değerlerini gözlemleyin.",
+      "4. Sıcaklık yüksek kalıyorsa işlemci soğutucusunu söküp kurumuş termal macunu temizleyerek yenileyin ve soğutucuyu dengeli biçimde monte edin."
+    ]
+  },
+  {
+    "id": "DON-004",
+    "baslik": "Depolama Diski (SSD/HDD) Arızası ve Okuma Hatası",
+    "kategori": "Donanım",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Dosyalar çok geç açılıyor, sistem sık sık donuyor, diskten tıkırtı sesi geliyor veya açılışta disk bulunamadı uyarısı çıkıyor.",
+    "anahtar_kelimeler": [
+      "disk arızası",
+      "ssd",
+      "hdd",
+      "smart hatası",
+      "tıkırtı sesi",
+      "veri okuma hatası"
+    ],
+    "cozum_adimlari": [
+      "1. Veri kaybını önlemek için erişilebilen kritik kullanıcı dosyalarını vakit kaybetmeden harici ortama yedekleyin.",
+      "2. SATA veya M.2 disk bağlantısının anakart ve güç kablosu tarafında gevşek olmadığını kontrol edin.",
+      "3. BIOS ekranında diskin algılanıp algılanmadığını doğrulayın ve SMART sağlık raporunu inceleyin.",
+      "4. Bozuk sektör veya kritik SMART uyarısı tespit edilirse diski yeni bir SSD ile değiştirip sistem imajını yeniden yükleyin."
+    ]
+  },
+  {
+    "id": "DON-005",
+    "baslik": "USB Portlarının Aygıt Algılamaması veya Güç Kesmesi",
+    "kategori": "Donanım",
+    "aciliyet": "Düşük",
+    "belirtiler": "Klavye, fare veya flash bellek ön ya da arka USB girişlerine takıldığında çalışmıyor veya sürekli bağlanıp kopuyor.",
+    "anahtar_kelimeler": [
+      "usb çalışmıyor",
+      "port arızası",
+      "aygıt tanınmadı",
+      "klavye fare kopuyor",
+      "flash bellek görmüyor"
+    ],
+    "cozum_adimlari": [
+      "1. Sorunlu aksesuarı farklı bir USB portunda ve mümkünse başka bir bilgisayarda deneyerek aygıt kaynaklı arızayı eleyin.",
+      "2. USB girişlerinde fiziksel eğilme, kırık pin veya toz birikintisi olup olmadığını gözle kontrol edin.",
+      "3. Aygıt Yöneticisi üzerinden Evrensel Seri Veri Yolu denetleyicilerini denetleyin ve güç yönetimi tasarruf seçeneğini kapatın.",
+      "4. Sadece ön panel portları çalışmıyorsa kasa içindeki ön USB başlık kablosunun anakart bağlantısını kontrol edin."
+    ]
+  },
+  {
+    "id": "DON-006",
+    "baslik": "Monitör Görüntü Titremesi ve Kablo Temassızlığı",
+    "kategori": "Donanım",
+    "aciliyet": "Düşük",
+    "belirtiler": "Ekranda yatay çizgiler çıkıyor, renkler pembeleşiyor veya masa hafifçe sallandığında görüntü anlık gidip geliyor.",
+    "anahtar_kelimeler": [
+      "ekran titremesi",
+      "monitör kablosu",
+      "hdmi",
+      "displayport",
+      "vga",
+      "renk bozulması"
+    ],
+    "cozum_adimlari": [
+      "1. HDMI, DisplayPort veya VGA kablosunun hem monitör hem kasa tarafındaki bağlantılarını çıkarıp sıkıca tekrar takın.",
+      "2. Kablo üzerinde ezilme veya bükülme olup olmadığını kontrol edip sağlam bir yedek görüntü kablosu ile test edin.",
+      "3. Görüntü ayarlarından yenileme hızı ve çözünürlüğün monitörün doğal değerleriyle eşleştiğini doğrulayın.",
+      "4. Farklı bir bilgisayarda da aynı ekran bozulması görülüyorsa monitörü teknik servis değişimine ayırın."
+    ]
+  },
+  {
+    "id": "OSI-001",
+    "baslik": "Sık Tekrarlayan Mavi Ekran (BSOD) ve Sistem Yeniden Başlatma",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Çalışma sırasında bilgisayar aniden mavi hata ekranı verip yeniden başlıyor ve açık belgeler kaydedilmeden kapanıyor.",
+    "anahtar_kelimeler": [
+      "mavi ekran",
+      "bsod",
+      "stop code",
+      "ani yeniden başlatma",
+      "minidump",
+      "sistem çökmesi"
+    ],
+    "cozum_adimlari": [
+      "1. Mavi ekranda görünen durdurma kodunu not alın ve Olay Görüntüleyicisi ile minidump kayıtlarını inceleyin.",
+      "2. Son dönemde kurulan sürücü, güncelleme veya çevre birimi yazılımı varsa Güvenli Modda geri alın.",
+      "3. Komut istemini yönetici olarak açıp sistem dosyası bütünlüğü ve disk denetimi komutlarını çalıştırın.",
+      "4. Yazılımsal onarım sorunu çözmezse bellek testi uygulayın ve gerekirse temiz kurumsal sistem imajını yeniden dağıtın."
+    ]
+  },
+  {
+    "id": "OSI-002",
+    "baslik": "İşletim Sistemi Önyükleme (Boot) Hatası",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Bilgisayar açılırken işletim sistemi bulunamadı veya önyükleme aygıtı seçin mesajı çıkıyor ve masaüstüne geçilemiyor.",
+    "anahtar_kelimeler": [
+      "boot hatası",
+      "önyükleme",
+      "işletim sistemi bulunamadı",
+      "uefi",
+      "bcd",
+      "açılış ekranında kalıyor"
+    ],
+    "cozum_adimlari": [
+      "1. Bilgisayara takılı unutulmuş USB bellek veya harici disk varsa çıkarıp sistemi yeniden başlatın.",
+      "2. BIOS ayarlarına girerek önyükleme sırasını ve UEFI/Legacy modunun kurulu imajla uyumlu olduğunu doğrulayın.",
+      "3. Kurulum veya kurtarma medyası ile bilgisayarı başlatıp Başlangıç Onarma aracını çalıştırın.",
+      "4. Önyükleme yapılandırma verisi (BCD) hasarlıysa kurtarma komut satırından önyükleme kayıtlarını yeniden oluşturun."
+    ]
+  },
+  {
+    "id": "OSI-003",
+    "baslik": "Ağ Üzerinden İmaj Dağıtımının Yarıda Takılması",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Orta",
+    "belirtiler": "Laboratuvar veya ofis bilgisayarlarına ağdan toplu sistem imajı atılırken aktarım belirli bir yüzdede donuyor veya zaman aşımına düşüyor.",
+    "anahtar_kelimeler": [
+      "imaj dağıtımı",
+      "pxe boot",
+      "imaj takılıyor",
+      "ağ kurulumu",
+      "disk klonlama",
+      "zaman aşımı"
+    ],
+    "cozum_adimlari": [
+      "1. İstemci bilgisayarın kablolu ağ bağlantısının stabil olduğunu ve switch portunda hız düşümü yaşanmadığını kontrol edin.",
+      "2. BIOS üzerinden ağ önyükleme (PXE) ayarlarının ve ağ kartı sürücü desteğinin kurulum ortamında mevcut olduğunu doğrulayın.",
+      "3. Hedef diskte bozuk bölüm veya kilitli şifreleme kalıntısı varsa disk bölümlerini temizleyip imaj işlemini yeniden başlatın.",
+      "4. Aynı anda çok sayıda cihaza unicast dağıtım yapılıyorsa grup sayısını azaltın veya yerel USB imaj medyasıyla yükleme yapın."
+    ]
+  },
+  {
+    "id": "OSI-004",
+    "baslik": "Sürücü Uyumsuzluğu Nedeniyle Donanım Çalışmaması",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Orta",
+    "belirtiler": "Sistem kurulumu veya güncelleme sonrasında ses gelmiyor, ağ kartı görünmüyor ya da ekran çözünürlüğü bozuk kalıyor.",
+    "anahtar_kelimeler": [
+      "sürücü hatası",
+      "driver",
+      "aygıt yöneticisi",
+      "sarı ünlem",
+      "ses gelmiyor",
+      "çözünürlük bozuk"
+    ],
+    "cozum_adimlari": [
+      "1. Aygıt Yöneticisini açarak sarı ünlem veya bilinmeyen aygıt uyarısı veren bileşenlerin donanım kimliğini tespit edin.",
+      "2. Sorunlu sürücüyü kaldırıp bilgisayarı yeniden başlatarak temiz kurulum için zemin hazırlayın.",
+      "3. Donanım üreticisinin resmi ve işletim sistemi sürümüyle uyumlu imzalı sürücü paketini yükleyin.",
+      "4. Sorun yakın tarihli otomatik sürücü güncellemesinden kaynaklandıysa Sürücüye Geri Dön seçeneğini kullanın."
+    ]
+  },
+  {
+    "id": "OSI-005",
+    "baslik": "İşletim Sistemi Güncelleme Döngüsü ve Geri Alma Hatası",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Orta",
+    "belirtiler": "Bilgisayar her açılışta güncellemeler yapılandırılıyor ekranında uzun süre bekliyor, ardından değişiklikler geri alınıyor deyip tekrar başlıyor.",
+    "anahtar_kelimeler": [
+      "güncelleme döngüsü",
+      "değişiklikler geri alınıyor",
+      "update hatası",
+      "açılışta takılıyor",
+      "kurtarma modu"
+    ],
+    "cozum_adimlari": [
+      "1. Kurtarma ortamına (WinRE) geçerek Sorun Gider menüsünden en son yüklenen kalite veya özellik güncellemesini kaldırın.",
+      "2. Sistem açıldığında diskte yeterli boş alan bulunduğunu doğrulayın ve güncelleme önbellek klasörünü sıfırlayın.",
+      "3. Güncelleme bileşenlerini ve sistem dosyası bütünlüğünü yönetici komut satırı araçlarıyla onarın.",
+      "4. Bekleyen güncellemeleri tek tek yeniden yükleyerek sorunlu paketin yüklenmesini doğrulayın."
+    ]
+  },
+  {
+    "id": "OSI-006",
+    "baslik": "Oturum Açılışının ve Masaüstünün Aşırı Yavaşlaması",
+    "kategori": "İşletim Sistemi / İmaj",
+    "aciliyet": "Düşük",
+    "belirtiler": "Bilgisayar açıldığında şifre ekranından masaüstüne geçiş dakikalar sürüyor ve programlar çok geç tepki veriyor.",
+    "anahtar_kelimeler": [
+      "yavaş açılış",
+      "donma",
+      "yüksek disk kullanımı",
+      "başlangıç uygulamaları",
+      "performans düşüşü"
+    ],
+    "cozum_adimlari": [
+      "1. Görev Yöneticisi üzerinden işlemci, bellek ve disk kullanımını yüzde yüz seviyesine çıkaran süreçleri tespit edin.",
+      "2. Başlangıç sekmesinden gereksiz otomatik açılan uygulamaları devre dışı bırakın.",
+      "3. Geçici dosyaları temizleyin, disk doluluk oranının kritik sınırın altında olduğunu doğrulayın ve zararlı yazılım taraması yapın.",
+      "4. Kullanıcı profili bozulmuşsa yeni bir yerel/etki alanı profili oluşturarak verileri temiz profile aktarın."
+    ]
+  },
+  {
+    "id": "YAZ-001",
+    "baslik": "Ağ Yazıcısının Çevrimdışı Görünmesi ve Çıktı Almaması",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Orta",
+    "belirtiler": "Yazdır komutu verildiğinde belge kuyrukta bekliyor, yazıcı durumu çevrimdışı görünüyor ve cihazdan hiçbir tepki gelmiyor.",
+    "anahtar_kelimeler": [
+      "yazıcı çevrimdışı",
+      "offline",
+      "çıktı almıyor",
+      "ağ yazıcısı",
+      "yazdırmıyor",
+      "bağlantı kopuk"
+    ],
+    "cozum_adimlari": [
+      "1. Yazıcının açık olduğunu, uyku veya hata modunda kalmadığını ve ağ kablosunun port ışığının yandığını kontrol edin.",
+      "2. Bilgisayarda Yazıcılar ve Tarayıcılar ekranından ilgili yazıcı kuyruğunu açıp Yazıcıyı Çevrimdışı Kullan seçeneğinin işaretli olmadığını doğrulayın.",
+      "3. Yazıcının ağ yapılandırma sayfasını cihaz panelinden yazdırarak ağ bağlantısının aktif olduğunu ve bağlantı port ayarının güncel kaldığını teyit edin.",
+      "4. Print Spooler hizmetini yeniden başlatıp test sayfası göndererek iletişimi doğrulayın."
+    ]
+  },
+  {
+    "id": "YAZ-002",
+    "baslik": "Yazıcıda Sık Kağıt Sıkışması ve Besleme Hatası",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Orta",
+    "belirtiler": "Baskı başlatıldığında kağıt tepsiden düzgün çekilmiyor, yarıda buruşuyor ve yazıcı ekranında kağıt sıkıştı uyarısı beliriyor.",
+    "anahtar_kelimeler": [
+      "kağıt sıkışması",
+      "paper jam",
+      "kağıt çekmiyor",
+      "tepsi hatası",
+      "silindir",
+      "buruşma"
+    ],
+    "cozum_adimlari": [
+      "1. Yazıcıyı kapatın, ön ve arka kapakları açarak sıkışan kağıdı yırtmadan kağıt çıkış yönünde nazikçe çekin.",
+      "2. İçeride küçük kağıt parçası kalmadığını fenerle kontrol edin ve kapakları tam oturtun.",
+      "3. Kağıt tepsisindeki kılavuzların kağıt boyutuna tam ayarlandığını ve kağıtların nemli veya yapışık olmadığını kontrol edin.",
+      "4. Sorun sürekli tekrarlıyorsa kağıt çekme silindirlerini kuru tüy bırakmayan bezle temizleyin veya aşınmış silindir değişimi planlayın."
+    ]
+  },
+  {
+    "id": "YAZ-003",
+    "baslik": "Yazdırma Kuyruğunun Kilitlenmesi ve Belgelerin Silinmemesi",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Orta",
+    "belirtiler": "Bir belge iptal ediliyor durumunda takılı kalıyor, arkasından gönderilen hiçbir evrak yazdırılamıyor ve kuyruk temizlenmiyor.",
+    "anahtar_kelimeler": [
+      "yazdırma kuyruğu",
+      "spooler",
+      "iptal ediliyor takıldı",
+      "belge silinmiyor",
+      "kuyruk kilitlendi"
+    ],
+    "cozum_adimlari": [
+      "1. Hizmetler penceresini yönetici yetkisiyle açıp Yazdırma Biriktiricisi (Print Spooler) hizmetini durdurun.",
+      "2. Sistemin spool yazıcı kuyruk klasöründeki takılı kalmış geçici yazdırma dosyalarını silin.",
+      "3. Yazdırma Biriktiricisi hizmetini yeniden başlatın ve yazıcı kuyruğunun boşaldığını doğrulayın.",
+      "4. Bozuk PDF veya büyük dosya kaynaklı kilitlenmeleri önlemek için sorunlu belgeyi görüntü olarak yeniden yazdırmayı deneyin."
+    ]
+  },
+  {
+    "id": "YAZ-004",
+    "baslik": "Soluk, Çizgili veya Lekeli Baskı Kalitesi",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Düşük",
+    "belirtiler": "Çıkan sayfaların bir tarafı silik görünüyor, dikey siyah çizgiler oluşuyor veya kağıt üzerinde toner lekeleri kalıyor.",
+    "anahtar_kelimeler": [
+      "soluk baskı",
+      "çizgili çıktı",
+      "toner",
+      "drum ünitesi",
+      "lekeli sayfa",
+      "baskı kalitesi"
+    ],
+    "cozum_adimlari": [
+      "1. Yazıcı paneli veya yönetim arayüzünden toner ve görüntüleme ünitesi (drum) doluluk oranlarını kontrol edin.",
+      "2. Toner kartuşunu çıkarıp yatay olarak hafifçe sallayarak tozun dengeli dağılmasını sağlayın ve tekrar takın.",
+      "3. Yazıcı bakım menüsünden kalibrasyon ve temizleme sayfası işlemini çalıştırın.",
+      "4. Çizgiler devam ediyorsa drum ünitesinde çizik veya fuser silindirinde aşınma kontrolü yapıp sarf malzemeyi yenileyin."
+    ]
+  },
+  {
+    "id": "YAZ-005",
+    "baslik": "Ağ Yazıcısında Adres Çakışması ve Port Yanlışlığı",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Orta",
+    "belirtiler": "Yazıcı bazı bilgisayarlarda çalışırken bazılarında hiç bulunamıyor veya elektrik kesintisi sonrası hiçbir kullanıcı çıktı alamıyor.",
+    "anahtar_kelimeler": [
+      "port çakışması",
+      "adres değişti",
+      "dhcp",
+      "tcp port",
+      "yazıcı bulunamıyor",
+      "ağ ayarı"
+    ],
+    "cozum_adimlari": [
+      "1. Yazıcının ağ yapılandırma bilgisini kontrol ederek dinamik adres değişimi veya çakışma yaşanıp yaşanmadığını doğrulayın.",
+      "2. Ağ yöneticisi ile koordineli olarak yazıcıya DHCP rezervasyonu veya sabit kurumsal ağ adresi tanımlayın.",
+      "3. İstemci bilgisayarlarda Yazıcı Özellikleri > Bağlantı Noktaları sekmesinden standart TCP/IP port ayarını güncelleyin ve WSD portu yerine kararlı portu seçin.",
+      "4. Güncelleme sonrası tüm etkilenen bilgisayarlardan deneme çıktısı alarak kararlılığı onaylayın."
+    ]
+  },
+  {
+    "id": "YAZ-006",
+    "baslik": "Çok Fonksiyonlu Yazıcıda Ağ Klasörüne veya E-Postaya Tarama Hatası",
+    "kategori": "Ağ Yazıcısı",
+    "aciliyet": "Düşük",
+    "belirtiler": "Belgeler yazıcıdan çıktı olarak alınabiliyor ancak cihaz üzerinden bilgisayara veya ağ klasörüne tarama yapıldığında aktarım başarısız hatası çıkıyor.",
+    "anahtar_kelimeler": [
+      "tarama hatası",
+      "scanner",
+      "smb tarama",
+      "ağ klasörüne tarama",
+      "aktarım başarısız"
+    ],
+    "cozum_adimlari": [
+      "1. Hedef paylaşılan klasörün erişim izinlerinin ve yazıcıda tanımlı servis hesabı bilgilerinin geçerli olduğunu doğrulayın.",
+      "2. Yazıcının desteklediği SMB protokol sürümünün hedef sistemin güvenlik politikalarıyla uyumlu olduğunu kontrol edin.",
+      "3. Güvenlik duvarında tarama ve dosya paylaşım portlarına yerel ağda izin verildiğini teyit edin.",
+      "4. Yazıcı adres defterindeki hedef yol tanımını test edip tek sayfalık deneme taraması gerçekleştirin."
+    ]
+  },
+  {
+    "id": "EIM-001",
+    "baslik": "E-İmza USB Kart Okuyucunun Bilgisayar Tarafından Algılanmaması",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Yüksek",
+    "belirtiler": "E-imza USB token bilgisayara takıldığında ışık yanmıyor, imza uygulamasında akıllı kart bulunamadı uyarısı çıkıyor.",
+    "anahtar_kelimeler": [
+      "kart okuyucu",
+      "e-imza görmüyor",
+      "token algılanmadı",
+      "akıllı kart",
+      "smart card",
+      "usb token"
+    ],
+    "cozum_adimlari": [
+      "1. E-imza USB cihazını çoklayıcı yerine doğrudan kasanın arka USB portuna takarak temassızlık ihtimalini eleyin.",
+      "2. Aygıt Yöneticisinde Akıllı Kart Okuyucuları bölümünde cihazın sorunsuz listelendiğini kontrol edin.",
+      "3. Hizmetler panelinden Akıllı Kart (Smart Card) hizmetinin çalışır ve otomatik başlangıç durumunda olduğunu doğrulayın.",
+      "4. Cihaz markasına ait güncel akıllı kart yönetim yazılımı ve sürücüsünü kurup bilgisayarı yeniden başlatın."
+    ]
+  },
+  {
+    "id": "EIM-002",
+    "baslik": "E-İmza Uygulamasında Java veya İmza Servisi Başlatma Hatası",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Evrak imzalama butonuna basıldığında imza penceresi açılmıyor, Java sürüm uyumsuzluğu veya yerel imza servisi çalışmıyor hatası veriyor.",
+    "anahtar_kelimeler": [
+      "java hatası",
+      "imza servisi",
+      "evrak imzalanmıyor",
+      "imza istemcisi",
+      "e-imza başlatılamadı",
+      "jre"
+    ],
+    "cozum_adimlari": [
+      "1. Kullanılan belge yönetim sisteminin gerektirdiği yerel imza istemcisi ve desteklenen Java (32/64 bit) sürümünü kontrol edin.",
+      "2. Eski veya çakışan Java sürümlerini kaldırıp yalnızca gerekli güncel paketi temiz kurulumla yükleyin.",
+      "3. Arka planda çalışan yerel e-imza yardımcı uygulamasının güvenlik yazılımı tarafından engellenmediğini doğrulayın.",
+      "4. Tarayıcı önbelleğini temizleyip belge yönetim sistemine yeniden giriş yaparak test imzalama ekranını açın."
+    ]
+  },
+  {
+    "id": "EIM-003",
+    "baslik": "E-İmza PIN Kodunun Hatalı Giriş Sonrası Bloke Olması",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Üst üste yanlış şifre girildiği için e-imza kartı kilitlendi uyarısı alınıyor ve resmi evraklar onaylanamıyor.",
+    "anahtar_kelimeler": [
+      "pin bloke",
+      "şifre kilitlendi",
+      "puk kodu",
+      "e-imza kilitlendi",
+      "hatalı pin"
+    ],
+    "cozum_adimlari": [
+      "1. Kartın tamamen kilitlenmesini önlemek için daha fazla hatalı PIN denemesi yapılmamasını sağlayın.",
+      "2. Sertifika sağlayıcısının kart yönetim aracını açarak kart durumunun bloke olduğunu teyit edin.",
+      "3. Kullanıcının güvenli ortamda sakladığı PUK veya çevrimiçi kilit çözme doğrulama adımlarıyla PIN blokesini kaldırın.",
+      "4. Kilit açma bilgilerine erişilemiyorsa yetkili sertifika sağlayıcısının resmi destek kanalından yenileme veya kilit açma talebi oluşturun."
+    ]
+  },
+  {
+    "id": "EIM-004",
+    "baslik": "Süresi Dolan veya Zinciri Eksik Dijital Sertifika Hatası",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Orta",
+    "belirtiler": "İmzalama sırasında sertifika geçersiz, süresi dolmuş veya kök sertifika doğrulanamadı uyarısı çıkıyor.",
+    "anahtar_kelimeler": [
+      "sertifika süresi doldu",
+      "kök sertifika",
+      "geçersiz sertifika",
+      "sertifika zinciri",
+      "e-imza yenileme"
+    ],
+    "cozum_adimlari": [
+      "1. Akıllı kart aracı veya sertifika yöneticisinden nitelikli elektronik sertifikanın geçerlilik bitiş tarihini kontrol edin.",
+      "2. Bilgisayarın tarih ve saat ayarlarının güncel olduğunu doğrulayın; hatalı saat sertifikanın geçersiz görünmesine yol açabilir.",
+      "3. Sertifika sağlayıcısının güncel kök ve ara sertifikalarını güvenilen kök sertifika yetkilileri deposuna yükleyin.",
+      "4. Sertifikanın geçerlilik süresi gerçekten sona erdiyse kullanıcıyı resmi sertifika yenileme başvurusuna yönlendirin."
+    ]
+  },
+  {
+    "id": "EIM-005",
+    "baslik": "Web Tarayıcı Eklentisi veya Yerel Bağlantı İzni Sorunu",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Orta",
+    "belirtiler": "Tarayıcı güncellemesi sonrasında imza sayfası yerel uygulamayı görmüyor, açılır pencere engelleniyor veya eklenti devre dışı kalıyor.",
+    "anahtar_kelimeler": [
+      "tarayıcı eklentisi",
+      "chrome",
+      "edge",
+      "yerel imza bağlantısı",
+      "pop-up engellendi",
+      "eklenti hatası"
+    ],
+    "cozum_adimlari": [
+      "1. Kullanılan web tarayıcısının eklentiler sayfasında e-imza yardımcı uzantısının kurulu ve etkin olduğunu doğrulayın.",
+      "2. Belge yönetim adresi için açılır pencere ve yerel uygulama başlatma izinlerini etkinleştirin.",
+      "3. Tarayıcı çerez ve site verilerini ilgili uygulama için sıfırlayıp tarayıcıyı tamamen kapatarak yeniden açın.",
+      "4. Sorun tek bir tarayıcı profilinde yaşanıyorsa desteklenen alternatif kurumsal tarayıcıda doğrulama yapın."
+    ]
+  },
+  {
+    "id": "EIM-006",
+    "baslik": "E-İmza Zaman Damgası ve Sunucu Doğrulama Hatası",
+    "kategori": "E-İmza / Sertifika",
+    "aciliyet": "Orta",
+    "belirtiler": "Kart okunup PIN kabul ediliyor ancak son aşamada zaman damgası alınamadı veya iptal listesi (CRL/OCSP) erişim hatası veriyor.",
+    "anahtar_kelimeler": [
+      "zaman damgası",
+      "crl",
+      "ocsp",
+      "doğrulama hatası",
+      "güvenlik duvarı",
+      "imza tamamlanmıyor"
+    ],
+    "cozum_adimlari": [
+      "1. Bilgisayarın internet erişimini ve kurumsal vekil sunucu (proxy) ayarlarının imza istemcisinde doğru tanımlandığını kontrol edin.",
+      "2. Sistem tarih ve saatinin kurumsal zaman sunucusu (NTP) ile senkronize olduğunu doğrulayın.",
+      "3. Ağ güvenlik duvarında sertifika iptal listesi (CRL/OCSP) ve zaman damgası sunucu erişimlerinin engellenmediğini kontrol edin.",
+      "4. Geçici sunucu yoğunluğu ihtimaline karşı birkaç dakika sonra yeniden deneyip hata devam ederse ağ ekibine kayıt aktarın."
+    ]
+  },
+  {
+    "id": "CCTV-001",
+    "baslik": "Güvenlik Kamerasında Görüntü Kaybı ve Siyah Ekran",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Yüksek",
+    "belirtiler": "İzleme monitöründe bir veya birkaç kamera kanalında görüntü tamamen kayboluyor, siyah ekran veya video sinyali yok yazısı çıkıyor.",
+    "anahtar_kelimeler": [
+      "kamera siyah ekran",
+      "görüntü yok",
+      "video kaybı",
+      "sinyal yok",
+      "cctv kopma",
+      "kanal boş"
+    ],
+    "cozum_adimlari": [
+      "1. İlgili kameranın NVR/DVR kanal durumunu ve ağ ya da koaksiyel bağlantı göstergelerini kontrol edin.",
+      "2. Kamera güç beslemesini (adaptör veya PoE port) yeniden başlatarak cihazın tepki verip vermediğini gözlemleyin.",
+      "3. Kablo uçlarındaki BNC veya RJ45 konnektörlerde gevşeme, oksitlenme ya da kırılma olup olmadığını fiziksel olarak inceleyin.",
+      "4. Kamerayı kısa ve sağlam bir test kablosuyla doğrudan kayıt cihazına veya switch üzerine bağlayarak arızanın kablo mu kamera mı kaynaklı olduğunu ayırın."
+    ]
+  },
+  {
+    "id": "CCTV-002",
+    "baslik": "NVR/DVR Kayıt Cihazının Görüntü Kaydetmemesi",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Kameralar canlı izlenebiliyor ancak geçmişe dönük kayıt arandığında son günlerin görüntüsü bulunamıyor veya kayıt cihazı uyarı sesi çıkarıyor.",
+    "anahtar_kelimeler": [
+      "nvr kayıt yapmıyor",
+      "geçmiş görüntü yok",
+      "disk hatası",
+      "kayıt durdu",
+      "dvr bip sesi"
+    ],
+    "cozum_adimlari": [
+      "1. Kayıt cihazının depolama menüsüne girerek güvenlik disklerinin durumunu (Normal/Hata/Okuma-Yazma) kontrol edin.",
+      "2. Üzerine yazma (Overwrite) ayarının açık olduğunu ve kamera kayıt takvimlerinin aktif biçimde tanımlandığını doğrulayın.",
+      "3. Disk doluluk veya dosya sistemi hatası varsa mevcut önemli kayıtları yedekledikten sonra diski cihaz arayüzünden biçimlendirin.",
+      "4. Disk hiç algılanmıyor veya SMART arızası veriyorsa 7/24 kullanıma uygun yeni bir güvenlik diski ile değişim yapın."
+    ]
+  },
+  {
+    "id": "CCTV-003",
+    "baslik": "Gece Görüş (IR) LED Arızası ve Karanlıkta Bulanık Görüntü",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Orta",
+    "belirtiler": "Gündüz net görüntü veren kamera hava karardığında tamamen kararıyor, parlıyor veya görüntüde yoğun beyaz yansıma oluşuyor.",
+    "anahtar_kelimeler": [
+      "gece görüş",
+      "ir led",
+      "karanlık görüntü",
+      "parlama",
+      "gece bulanık",
+      "kızılötesi"
+    ],
+    "cozum_adimlari": [
+      "1. Kamera camını ve lens çevresini toz, örümcek ağı veya su lekesine karşı yumuşak mikrofiber bezle temizleyin.",
+      "2. Kameranın hemen önünde kızılötesi ışığı geri yansıtan duvar, tabela veya saçak bulunmadığını kontrol ederek açıyı ayarlayın.",
+      "3. Kamera ayarlarından Gece/Gündüz geçiş modunun Otomatik ve IR LED işlevinin etkin olduğunu doğrulayın.",
+      "4. Gece IR LED ışıkları hiç devreye girmiyorsa kameraya ulaşan voltaj değerini ölçün ve gerekirse kamera ünitesini değiştirin."
+    ]
+  },
+  {
+    "id": "CCTV-004",
+    "baslik": "PoE Switch Güç Yetersizliği veya Dış Ortam Kablo Hasarı",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Dış cephedeki kameralar özellikle akşamları veya yağışlı havalarda rastgele kapanıp açılıyor ve bağlantı sürekli düşüyor.",
+    "anahtar_kelimeler": [
+      "poe güç",
+      "kablo kopması",
+      "kamera gidip geliyor",
+      "su alma",
+      "dış ortam kablo",
+      "switch portu"
+    ],
+    "cozum_adimlari": [
+      "1. PoE switch üzerindeki port LED durumlarını ve toplam güç bütçesi kullanım oranını kontrol edin.",
+      "2. Sorunlu kamerayı farklı bir PoE portuna takarak port arızası veya güç limiti aşımı olup olmadığını test edin.",
+      "3. Dış ortam bağlantı buatlarını ve RJ45 ek noktalarını nem, su sızıntısı ve oksitlenme açısından inceleyip su geçirmez şekilde yenileyin.",
+      "4. Ağ kablo test cihazı ile hat sürekliliğini ölçün; kırık veya direnci yükselmiş dış ortam kablosunu yenisiyle değiştirin."
+    ]
+  },
+  {
+    "id": "CCTV-005",
+    "baslik": "Kamera ve NVR Cihazında Tarih/Saat Kayması",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Düşük",
+    "belirtiler": "Kayıtlardaki zaman damgası gerçek saatten dakikalarca veya saatlerce farklı görünüyor, olay anı arşivde doğru saatte bulunamıyor.",
+    "anahtar_kelimeler": [
+      "saat kayması",
+      "tarih yanlış",
+      "ntp",
+      "zaman damgası",
+      "bios pili",
+      "senkronizasyon"
+    ],
+    "cozum_adimlari": [
+      "1. NVR cihazında saat dilimi ve yaz/kış saati ayarlarının yerel standartlarla uyumlu olduğunu kontrol edin.",
+      "2. Cihazın NTP zaman eşitleme ayarını yerel zaman sunucusuna bağlayarak otomatik senkronizasyonu etkinleştirin.",
+      "3. Kameraların zaman bilgisini doğrudan NVR üzerinden alacak şekilde eşitleme ayarlarını doğrulayın.",
+      "4. Elektrik kesintisi sonrası tarih sürekli sıfırlanıyorsa kayıt cihazı anakartındaki CMOS pilini değiştirin."
+    ]
+  },
+  {
+    "id": "CCTV-006",
+    "baslik": "Uzak İzleme Yazılımında Canlı Görüntü Bağlantı Hatası",
+    "kategori": "CCTV / Kamera",
+    "aciliyet": "Orta",
+    "belirtiler": "Güvenlik odasındaki monitörde kameralar sorunsuz görünüyor ancak yetkili masaüstü veya mobil izleme uygulamasından bağlanılamıyor.",
+    "anahtar_kelimeler": [
+      "uzak izleme",
+      "bağlantı hatası",
+      "mobil izleme",
+      "ağ erişimi",
+      "nvr çevrimdışı",
+      "izleme yazılımı"
+    ],
+    "cozum_adimlari": [
+      "1. NVR cihazının ağ ayarlarında ağ geçidi ve DNS bilgilerinin doğru yapılandırıldığını ve çevrimiçi göründüğünü teyit edin.",
+      "2. Yetkili izleme uygulamasının güncel sürümde olduğunu ve sunucu bağlantı bilgilerinin değişmediğini kontrol edin.",
+      "3. Kurumsal güvenlik duvarında veya VLAN erişim kurallarında kamera ağı ile yetkili izleme istemcisi arasındaki izinleri doğrulayın.",
+      "4. Oturum kilidi veya eşzamanlı kullanıcı limiti dolduysa açık kalan eski bağlantıları sonlandırıp yeniden giriş yapın."
+    ]
+  }
+]

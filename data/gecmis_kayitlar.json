@@ -1,0 +1,122 @@
+[
+  {
+    "ticket_id": "TCK-101",
+    "tarih": "2026-11-27",
+    "aciklama": "Kat koridorundaki ortak yazıcıya belge gönderiyoruz ama bilgisayarlar yazıcıyı kapalı gibi görüyor, tek bir sayfa bile çıkmıyor.",
+    "kategori": "Ağ Yazıcısı",
+    "cozum_id": "YAZ-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-102",
+    "tarih": "2026-11-29",
+    "aciklama": "Masaüstü bilgisayarın düğmesine basınca kasa ışıkları ve fanı çalışıyor ama ekranda sinyal yok yazıp kapkara kalıyor.",
+    "kategori": "Donanım",
+    "cozum_id": "DON-002",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-103",
+    "tarih": "2026-12-01",
+    "aciklama": "Elektronik imza flash belleğini bilgisayara taktım fakat evrak sisteminde kart takılı değil uyarısı veriyor, ışık da yanmıyor.",
+    "kategori": "E-İmza / Sertifika",
+    "cozum_id": "EIM-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-104",
+    "tarih": "2026-12-03",
+    "aciklama": "Rapor hazırlarken bilgisayar durup dururken mavi hata ekranına düştü ve kendi kendine yeniden açıldı, son yarım saatlik iş gitti.",
+    "kategori": "İşletim Sistemi / İmaj",
+    "cozum_id": "OSI-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-105",
+    "tarih": "2026-12-05",
+    "aciklama": "Arka bahçe girişine bakan 4 numaralı güvenlik kamerasının görüntüsü monitörde tamamen siyah oldu, video yok uyarısı duruyor.",
+    "kategori": "CCTV / Kamera",
+    "cozum_id": "CCTV-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-106",
+    "tarih": "2026-12-07",
+    "aciklama": "Sabah gönderilen büyük bir PDF dosyası yazdırma listesinde iptal ediliyor diye takılı kaldı, ne siliniyor ne de yeni evraklar basılıyor.",
+    "kategori": "Ağ Yazıcısı",
+    "cozum_id": "YAZ-003",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-107",
+    "tarih": "2026-12-09",
+    "aciklama": "Muhasebe biriminin kullandığı ağ yazıcısı açık ve kabloları takılı olmasına rağmen tüm masalarda çevrimdışı gözüküyor.",
+    "kategori": "Ağ Yazıcısı",
+    "cozum_id": "YAZ-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-108",
+    "tarih": "2026-12-11",
+    "aciklama": "Bilgisayar sınıfındaki cihazlara ağ üzerinden toplu sistem imajı yüklerken aktarım yüzde altmış civarında donup kalıyor.",
+    "kategori": "İşletim Sistemi / İmaj",
+    "cozum_id": "OSI-003",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-109",
+    "tarih": "2026-12-13",
+    "aciklama": "USB e-imza okuyucusunu ön panele takıyorum ama bilgisayar yeni aygıt sesi çıkarmıyor ve imza programı kartı hiç tanımıyor.",
+    "kategori": "E-İmza / Sertifika",
+    "cozum_id": "EIM-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-110",
+    "tarih": "2026-12-15",
+    "aciklama": "Kasa taşındıktan sonra açınca içeriden kısa bip sesleri geliyor, fanlar dönüyor ama monitöre hiçbir şekilde görüntü düşmüyor.",
+    "kategori": "Donanım",
+    "cozum_id": "DON-002",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-111",
+    "tarih": "2026-12-17",
+    "aciklama": "E-imza şifremi birkaç kez dalgınlıkla yanlış girdim, şimdi kart kilitlendi uyarısı çıkıyor ve bekleyen yazıları imzalayamıyorum.",
+    "kategori": "E-İmza / Sertifika",
+    "cozum_id": "EIM-003",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-112",
+    "tarih": "2026-12-19",
+    "aciklama": "Tablo programında çalışırken cihaz günde iki üç defa mavi ekran verip kendini sıfırlıyor, ekranda hata kodu çıkıp hemen kayboluyor.",
+    "kategori": "İşletim Sistemi / İmaj",
+    "cozum_id": "OSI-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-113",
+    "tarih": "2026-12-21",
+    "aciklama": "İkinci kattaki çok fonksiyonlu yazıcıya evrak yolluyoruz ancak belgeler listede bekliyor, yazıcıya ulaşılamıyor ve offline görünüyor.",
+    "kategori": "Ağ Yazıcısı",
+    "cozum_id": "YAZ-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-114",
+    "tarih": "2026-12-23",
+    "aciklama": "İmza atmak için akıllı kart USB cihazını taktım fakat sistem okuyucuyu hiç görmüyor, başka slota takınca da kart bulunamadı diyor.",
+    "kategori": "E-İmza / Sertifika",
+    "cozum_id": "EIM-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-115",
+    "tarih": "2026-12-24",
+    "aciklama": "Otopark çıkışını gören kamera bir saattir canlı ekranda siyah kutu şeklinde duruyor, diğer kanallar normal ama bu kanalda görüntü koptu.",
+    "kategori": "CCTV / Kamera",
+    "cozum_id": "CCTV-001",
+    "durum": "Çözüldü"
+  }
+]
