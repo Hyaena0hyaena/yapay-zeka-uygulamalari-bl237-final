@@ -1,0 +1,20 @@
+# Gizli anahtarlar ve ortam dosyaları
+.env
+*.token
+*secret*
+secrets.*
+
+# Python önbellek ve derleme artıkları
+__pycache__/
+*.py[cod]
+
+# Jupyter / Colab geçici dosyaları
+.ipynb_checkpoints/
+
+# Editör ve işletim sistemi dosyaları
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Bağımlılık klasörleri (olası yerel kurulumlar için)
+node_modules/
