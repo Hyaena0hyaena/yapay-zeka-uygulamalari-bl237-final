@@ -10,9 +10,9 @@
 
   // IT kapsamı dışı sorgularda önerilecek tek tıkla denenebilir 3 örnek IT sorgusu
   const OUT_OF_SCOPE_EXAMPLES = [
+    "Outlook açılmıyor, sürekli şifre sorup duruyor",
     "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
-    "Ağ yazıcısı çevrimdışı görünüyor, çıktı alamıyorum",
-    "RTX 4060 ekran kartım oyunlarda 95 derece oluyor ne yapayım?",
+    "Docker konteyneri port 8080 zaten kullanılıyor hatası veriyor",
   ];
 
   // data/ariza_katalogu.json ve data/gecmis_kayitlar.json ile uyumlu 5 örnek senaryo
@@ -163,12 +163,19 @@
   function renderServerMeta(info) {
     if (!info) return;
     const deviceLabel = String(info.cihaz || "BİLİNMİYOR").toUpperCase();
+    const katalogMetin =
+      typeof info.kategori_sayisi === "number"
+        ? `Katalog: ${info.katalog_sayisi ?? "-"} kart (${info.kategori_sayisi} kategori)`
+        : `Katalog: ${info.katalog_sayisi ?? "-"} kart`;
     const meta = [
       `Model: ${info.model || "Bilge-embedding-1B"}`,
       `Cihaz: ${deviceLabel}`,
-      `Katalog: ${info.katalog_sayisi ?? "-"} kart`,
+      katalogMetin,
       `Geçmiş: ${info.gecmis_sayisi ?? "-"} kayıt`,
     ];
+    if (info.depolama) {
+      meta.push(`Depolama: ${info.depolama}`);
+    }
     setConnectionStatus("ok", "Bağlı", meta);
   }
 
@@ -408,7 +415,7 @@
     const payload = {
       aciklama,
       top_k: Number(dom.topKSelect.value) || 3,
-      esik: Number(dom.confidenceSlider.value) || 45,
+      esik: Number(dom.confidenceSlider.value) || 52,
       tekrar_esigi: Number(dom.repeatSlider.value) || 65,
       web_modu: webModu,
       web_ara: webModu === "zorunlu",
@@ -589,6 +596,12 @@
         const titleWrap = createEl("div");
         const badgeRow = createEl("div", "solution-badges");
         badgeRow.appendChild(createEl("span", "rank-tag", `Web #${idx + 1}`));
+        const dilKodu = String(item.dil || "").toUpperCase();
+        if (dilKodu === "EN") {
+          badgeRow.appendChild(createEl("span", "pill pill-amber", "EN — Çapraz Dilli Teknik Kaynak"));
+        } else if (dilKodu === "TR") {
+          badgeRow.appendChild(createEl("span", "pill pill-emerald", "TR"));
+        }
         if (item.kaynak) {
           badgeRow.appendChild(createEl("span", "pill pill-muted", item.kaynak));
         }
@@ -711,11 +724,11 @@
   function buildSummaryGrid(data) {
     const grid = createEl("div", "summary-grid");
 
-    // Tahmini Kategori
+    // Önerilen Ekip / Kategori
     const catCard = createEl("div", "kpi-card");
-    catCard.appendChild(createEl("div", "kpi-label", "Tahmini Kategori"));
-    catCard.appendChild(createEl("div", "kpi-value", data.tahmini_kategori || "-"));
-    catCard.appendChild(createEl("div", "kpi-sub", "Prototip vektör tahmini"));
+    catCard.appendChild(createEl("div", "kpi-label", "Önerilen Ekip"));
+    catCard.appendChild(createEl("div", "kpi-value", data.onerilen_ekip || data.tahmini_kategori || "-"));
+    catCard.appendChild(createEl("div", "kpi-sub", "Birincil destek kategorisi"));
     grid.appendChild(catCard);
 
     // Önerilen Aciliyet
@@ -746,22 +759,40 @@
 
   function buildLowConfidenceSection(data) {
     const card = createEl("div", "low-confidence-card");
+    const isHibrit = String(data.karar_modu || "").toLowerCase() === "hibrit_web";
+    const ekipEtiketi = data.onerilen_ekip || data.tahmini_kategori || "Genel IT Destek (Katalog Dışı)";
+    const yerelAday = data.en_yakin_yerel_aday || data.en_yakin_aday;
 
     const header = createEl("div", "low-confidence-header");
-    header.appendChild(createEl("h3", "", "Yeterli güven skoru sağlanamadı — Teknisyene Yönlendir"));
+    header.appendChild(
+      createEl(
+        "h3",
+        "",
+        isHibrit
+          ? `Yerel Katalog Eşiği Altında — ${ekipEtiketi}`
+          : "Yeterli güven skoru sağlanamadı — Teknisyene Yönlendir"
+      )
+    );
     header.appendChild(
       createEl(
         "p",
         "",
-        "Girilen açıklama belirlenen güven eşiğinin altında kaldığı için otomatik çözüm önerilmedi. Yanlış yönlendirmeyi önlemek amacıyla kaydı doğrudan teknisyene aktarabilirsiniz."
+        isHibrit
+          ? "Sorgu yerel katalog eşiğinin altında kaldığı için alakasız bir kategori yerine Genel IT Destek (Katalog Dışı) yönlendirmesi seçildi. Aşağıdaki en yakın yerel aday yalnızca bilgi amaçlı gösterilir."
+          : "Girilen açıklama belirlenen güven eşiğinin altında kaldığı için otomatik çözüm önerilmedi. Yanlış yönlendirmeyi önlemek amacıyla kaydı doğrudan teknisyene aktarabilirsiniz."
       )
     );
     card.appendChild(header);
 
     const compareRow = createEl("div", "threshold-compare");
 
+    const statTeam = createEl("div", "threshold-stat");
+    statTeam.appendChild(createEl("span", "", "Önerilen Ekip"));
+    statTeam.appendChild(createEl("strong", "", ekipEtiketi));
+    compareRow.appendChild(statTeam);
+
     const statMax = createEl("div", "threshold-stat");
-    statMax.appendChild(createEl("span", "", "En Yüksek Skor"));
+    statMax.appendChild(createEl("span", "", "En Yüksek Yerel Skor"));
     statMax.appendChild(createEl("strong", "", `%${formatScore(data.en_yuksek_skor)}`));
     compareRow.appendChild(statMax);
 
@@ -770,11 +801,6 @@
     statEsik.appendChild(createEl("strong", "", `%${formatScore(data.esik)}`));
     compareRow.appendChild(statEsik);
 
-    const statUrg = createEl("div", "threshold-stat");
-    statUrg.appendChild(createEl("span", "", "Önerilen Aciliyet"));
-    statUrg.appendChild(createEl("strong", "", data.onerilen_aciliyet || "Değerlendirilecek"));
-    compareRow.appendChild(statUrg);
-
     const statTime = createEl("div", "threshold-stat");
     statTime.appendChild(createEl("span", "", "Yanıt Süresi"));
     statTime.appendChild(createEl("strong", "", `${data.gecikme_ms ?? "-"} ms`));
@@ -782,13 +808,19 @@
 
     card.appendChild(compareRow);
 
-    if (data.en_yakin_aday) {
-      const aday = data.en_yakin_aday;
+    if (yerelAday) {
+      const aday = yerelAday;
       const candBox = createEl("div", "candidate-box");
 
       const candTop = createEl("div", "candidate-top");
       const leftTags = createEl("div", "solution-badges");
-      leftTags.appendChild(createEl("span", "pill pill-rose", "Düşük Güven Adayı"));
+      leftTags.appendChild(
+        createEl(
+          "span",
+          isHibrit ? "pill pill-muted" : "pill pill-rose",
+          isHibrit ? "Bilgi Amaçlı En Yakın Yerel Aday" : "Düşük Güven Adayı"
+        )
+      );
       leftTags.appendChild(createEl("span", "code-tag", aday.id || "-"));
       leftTags.appendChild(createEl("span", "pill pill-muted", aday.kategori || "-"));
       candTop.appendChild(leftTags);
@@ -820,14 +852,14 @@
         tarih: getCurrentTimestamp(),
         ticket_id: "",
         aciklama: state.lastQuery,
-        kategori: data.tahmini_kategori || "Değerlendirilecek",
-        cozum_id: data.en_yakin_aday ? data.en_yakin_aday.id : "-",
+        kategori: ekipEtiketi,
+        cozum_id: yerelAday ? yerelAday.id : "-",
         skor: Number(formatScore(data.en_yuksek_skor)),
-        karar: "Teknisyene Aktarıldı (Düşük Güven)",
+        karar: isHibrit ? "Teknisyene Aktarıldı (Katalog Dışı)" : "Teknisyene Aktarıldı (Düşük Güven)",
       });
       escalateBtn.disabled = true;
       feedback.className = "card-feedback card-feedback-warn";
-      feedback.textContent = "Kayıt 'Teknisyene Aktarıldı (Düşük Güven)' durumuyla yerel geçmişe eklendi.";
+      feedback.textContent = `Kayıt '${ekipEtiketi}' yönlendirmesiyle yerel geçmişe eklendi.`;
     });
 
     actions.appendChild(escalateBtn);
