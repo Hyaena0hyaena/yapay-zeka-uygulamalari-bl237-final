@@ -125,12 +125,22 @@
           </div>
         </div>
 
-        <div class="action-row">
-          <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg">
-            <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
-            <span id="analyzeBtnText">Arızayı Analiz Et</span>
-          </button>
-          <button type="button" id="clearInputBtn" class="btn btn-ghost">Temizle</button>
+        <div class="action-bar">
+          <div class="web-mode-control">
+            <label for="webModeSelect" class="web-mode-label">Canlı Web Destekli Ara</label>
+            <select id="webModeSelect" class="select-control select-compact" aria-label="Canlı Web Destekli Ara Modu">
+              <option value="oto" selected>Otomatik Yedek</option>
+              <option value="zorunlu">Her Zaman Web'de de Ara</option>
+              <option value="kapali">Kapalı (Yalnızca Yerel)</option>
+            </select>
+          </div>
+          <div class="action-row">
+            <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg">
+              <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
+              <span id="analyzeBtnText">Arızayı Analiz Et</span>
+            </button>
+            <button type="button" id="clearInputBtn" class="btn btn-ghost">Temizle</button>
+          </div>
         </div>
       </section>
 

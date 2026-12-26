@@ -6,7 +6,14 @@
     HISTORY: "bilge_it_ticket_history",
   };
 
-  const REQUEST_TIMEOUT_MS = 20000;
+  const REQUEST_TIMEOUT_MS = 30000;
+
+  // IT kapsamı dışı sorgularda önerilecek tek tıkla denenebilir 3 örnek IT sorgusu
+  const OUT_OF_SCOPE_EXAMPLES = [
+    "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
+    "Ağ yazıcısı çevrimdışı görünüyor, çıktı alamıyorum",
+    "RTX 4060 ekran kartım oyunlarda 95 derece oluyor ne yapayım?",
+  ];
 
   // data/ariza_katalogu.json ve data/gecmis_kayitlar.json ile uyumlu 5 örnek senaryo
   const SCENARIOS = {
@@ -42,6 +49,7 @@
     repeatSlider: document.getElementById("repeatSlider"),
     repeatValue: document.getElementById("repeatValue"),
     topKSelect: document.getElementById("topKSelect"),
+    webModeSelect: document.getElementById("webModeSelect"),
     analyzeBtn: document.getElementById("analyzeBtn"),
     analyzeSpinner: document.getElementById("analyzeSpinner"),
     analyzeBtnText: document.getElementById("analyzeBtnText"),
@@ -239,7 +247,7 @@
     } catch (error) {
       if (error && error.name === "AbortError") {
         const timeoutErr = new Error(
-          "İstek 20 saniye içinde yanıt vermedi (zaman aşımı). Colab sunucusunun ve tünelin çalıştığını doğrulayın."
+          "İstek 30 saniye içinde yanıt vermedi (zaman aşımı). Colab sunucusunun ve tünelin çalıştığını doğrulayın."
         );
         timeoutErr.isTimeout = true;
         throw timeoutErr;
@@ -375,11 +383,14 @@
       return;
     }
 
+    const webModu = (dom.webModeSelect && dom.webModeSelect.value) || "oto";
     const payload = {
       aciklama,
       top_k: Number(dom.topKSelect.value) || 3,
       esik: Number(dom.confidenceSlider.value) || 45,
       tekrar_esigi: Number(dom.repeatSlider.value) || 65,
+      web_modu: webModu,
+      web_ara: webModu === "zorunlu",
     };
 
     state.isAnalyzing = true;
@@ -424,29 +435,242 @@
     }
   }
 
+  function getModeMeta(data) {
+    const mode = String(data.karar_modu || "").toLowerCase();
+    if (mode === "kapsam_disi") {
+      return {
+        key: "kapsam_disi",
+        label: "IT Kapsamı Dışı Sorgu",
+        pillClass: "pill pill-orange",
+        bannerClass: "mode-header-banner mode-kapsam-disi",
+      };
+    }
+    if (mode === "hibrit_web") {
+      return {
+        key: "hibrit_web",
+        label: "Hibrit Web + BİLGE Anlamsal Sıralama",
+        pillClass: "pill pill-sky",
+        bannerClass: "mode-header-banner mode-hibrit",
+      };
+    }
+    if (mode === "kurumsal_kb") {
+      return {
+        key: "kurumsal_kb",
+        label: "Kurumsal Bilgi Tabanı",
+        pillClass: "pill pill-emerald",
+        bannerClass: "mode-header-banner mode-kurumsal",
+      };
+    }
+    // Geriye dönük uyumluluk
+    const isMatch = data.karar === "eslesme_bulundu";
+    return isMatch
+      ? {
+          key: "kurumsal_kb",
+          label: "Kurumsal Bilgi Tabanı",
+          pillClass: "pill pill-emerald",
+          bannerClass: "mode-header-banner mode-kurumsal",
+        }
+      : {
+          key: "kurumsal_kb",
+          label: "Düşük Güven — Teknisyene Aktar",
+          pillClass: "pill pill-amber",
+          bannerClass: "mode-header-banner",
+        };
+  }
+
+  function extractHostname(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./i, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function buildModeBanner(data, modeMeta) {
+    const banner = createEl("div", modeMeta.bannerClass);
+    banner.appendChild(createEl("span", modeMeta.pillClass, modeMeta.label));
+    if (data.kapsam_mesaji) {
+      banner.appendChild(createEl("p", "mode-banner-text", data.kapsam_mesaji));
+    }
+    banner.appendChild(createEl("span", "pill pill-muted", `${data.gecikme_ms ?? "-"} ms`));
+    return banner;
+  }
+
+  function buildOutOfScopeSection(data) {
+    const card = createEl("div", "out-of-scope-card");
+    card.appendChild(createEl("h3", "", "Bu Sorgu IT Teknik Destek Kapsamı Dışında"));
+    card.appendChild(
+      createEl(
+        "p",
+        "",
+        data.kapsam_mesaji ||
+          "Girilen metin kurumsal IT teknik destek kapsamı dışında kaldığı için teknik çözüm kartı veya ekip yönlendirmesi üretilmedi."
+      )
+    );
+
+    const suggWrap = createEl("div", "scope-suggestions");
+    suggWrap.appendChild(
+      createEl("div", "scope-suggestions-title", "Tek Tıkla Deneyebileceğiniz Örnek IT Sorguları")
+    );
+    const chipRow = createEl("div", "scenario-buttons");
+    OUT_OF_SCOPE_EXAMPLES.forEach((sampleText) => {
+      const chip = createEl("button", "btn-chip", sampleText);
+      chip.type = "button";
+      chip.addEventListener("click", () => {
+        dom.issueTextarea.value = sampleText;
+        updateCharCount();
+        hideGlobalError();
+        dom.issueTextarea.focus();
+      });
+      chipRow.appendChild(chip);
+    });
+    suggWrap.appendChild(chipRow);
+    card.appendChild(suggWrap);
+
+    return card;
+  }
+
+  function buildMultiIssueBox(data) {
+    const box = createEl("div", "multi-issue-box");
+    const head = createEl("div", "multi-issue-head");
+    head.appendChild(createEl("strong", "", "Çoklu Sorun / İkincil Birim Uyarısı"));
+    head.appendChild(createEl("span", "pill pill-sky", `İkincil Birim: ${data.ikincil_birim}`));
+    box.appendChild(head);
+    box.appendChild(
+      createEl(
+        "p",
+        "",
+        data.coklu_sorun_mesaji ||
+          `Sorguda birden fazla teknik problem algılandı; ${data.ikincil_birim} biriminin de incelemesi önerilir.`
+      )
+    );
+    return box;
+  }
+
+  function buildWebResultsSection(data) {
+    const section = createEl("div", "web-results-section");
+    const title = createEl("div", "section-block-title");
+    title.appendChild(createEl("span", "", "İnternet Kaynakları (BİLGE ile Yeniden Sıralandı)"));
+    const items = Array.isArray(data.web_sonuclari) ? data.web_sonuclari : [];
+    title.appendChild(createEl("span", "pill pill-sky", `${items.length} kaynak`));
+    section.appendChild(title);
+
+    if (data.web_uyari) {
+      section.appendChild(createEl("div", "web-warning-note", data.web_uyari));
+    }
+
+    if (items.length > 0) {
+      const list = createEl("div", "web-results-list");
+      items.forEach((item, idx) => {
+        const card = createEl("article", "web-result-card");
+
+        const top = createEl("div", "web-result-top");
+        const titleWrap = createEl("div");
+        const badgeRow = createEl("div", "solution-badges");
+        badgeRow.appendChild(createEl("span", "rank-tag", `Web #${idx + 1}`));
+        const domain = extractHostname(item.link || "");
+        if (domain) {
+          badgeRow.appendChild(createEl("span", "web-domain-tag", domain));
+        }
+        titleWrap.appendChild(badgeRow);
+        titleWrap.appendChild(createEl("h4", "web-result-title", item.baslik || "Kaynak"));
+        top.appendChild(titleWrap);
+
+        const scoreBox = createEl("div", "score-summary-box");
+        scoreBox.appendChild(createEl("div", "score-big", `%${formatScore(item.skor)}`));
+        scoreBox.appendChild(
+          createEl("div", "score-cosine", `Ham kosinüs: ${formatCosine(item.ham_kosinus)}`)
+        );
+        top.appendChild(scoreBox);
+        card.appendChild(top);
+
+        const track = createEl("div", "bar-track");
+        const fill = createEl("div", "bar-fill bar-sky");
+        fill.style.width = `${clampPercent(item.skor)}%`;
+        track.appendChild(fill);
+        card.appendChild(track);
+
+        if (item.ozet) {
+          card.appendChild(createEl("p", "web-result-snippet", item.ozet));
+        }
+
+        const safeUrl = String(item.link || "").trim();
+        if (/^https?:\/\//i.test(safeUrl)) {
+          const footer = createEl("div", "web-result-footer");
+          const link = document.createElement("a");
+          link.className = "web-result-link";
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Kaynağı Yeni Sekmede Aç ↗";
+          footer.appendChild(link);
+          card.appendChild(footer);
+        }
+
+        list.appendChild(card);
+      });
+      section.appendChild(list);
+    }
+
+    return section;
+  }
+
   // 3. Sonuçları Güvenli DOM ile Render Etme (XSS'e karşı yalnızca textContent kullanılır)
   function renderAnalysisResult(data) {
     dom.loadingResultsState.classList.add("hidden");
     clearNode(dom.resultsContainer);
 
+    const modeMeta = getModeMeta(data);
+    const isOutOfScope = modeMeta.key === "kapsam_disi";
     const isMatch = data.karar === "eslesme_bulundu";
+    const hasWebResults = Array.isArray(data.web_sonuclari) && data.web_sonuclari.length > 0;
+    const hasWebSection = hasWebResults || Boolean(data.web_uyari);
 
-    dom.lastDecisionPill.className = isMatch ? "pill pill-emerald" : "pill pill-amber";
-    dom.lastDecisionPill.textContent = isMatch
-      ? "Eşleşme Bulundu"
-      : "Düşük Güven — Teknisyene Aktar";
+    dom.lastDecisionPill.className = modeMeta.pillClass;
+    dom.lastDecisionPill.textContent = modeMeta.label;
     dom.lastDecisionPill.classList.remove("hidden");
 
-    if (!isMatch) {
-      dom.resultsContainer.appendChild(buildLowConfidenceSection(data));
-    } else {
+    // Üst Karar Modu Bandı
+    dom.resultsContainer.appendChild(buildModeBanner(data, modeMeta));
+
+    // Katman 1: Kapsam Dışı -> Yalnızca şık uyarı ve 3 örnek IT sorgusu (yanıltıcı IT yönlendirmesi yok)
+    if (isOutOfScope) {
+      dom.resultsContainer.appendChild(buildOutOfScopeSection(data));
+      dom.resultsContainer.classList.remove("hidden");
+      return;
+    }
+
+    // Katman 2 / 3: Kurumsal KB ve/veya Hibrit Web Rerank
+    if (isMatch) {
       dom.resultsContainer.appendChild(buildSummaryGrid(data));
 
-      if (data.tekrarlayan_ariza === true && Array.isArray(data.benzer_gecmis_kayitlar) && data.benzer_gecmis_kayitlar.length > 0) {
+      if (data.coklu_sorun === true && data.ikincil_birim) {
+        dom.resultsContainer.appendChild(buildMultiIssueBox(data));
+      }
+
+      if (
+        data.tekrarlayan_ariza === true &&
+        Array.isArray(data.benzer_gecmis_kayitlar) &&
+        data.benzer_gecmis_kayitlar.length > 0
+      ) {
         dom.resultsContainer.appendChild(buildRecurringSection(data));
       }
 
       dom.resultsContainer.appendChild(buildSolutionsSection(data));
+
+      if (hasWebSection) {
+        dom.resultsContainer.appendChild(buildWebResultsSection(data));
+      }
+    } else {
+      if (data.coklu_sorun === true && data.ikincil_birim) {
+        dom.resultsContainer.appendChild(buildMultiIssueBox(data));
+      }
+
+      if (hasWebSection) {
+        dom.resultsContainer.appendChild(buildWebResultsSection(data));
+      }
+
+      dom.resultsContainer.appendChild(buildLowConfidenceSection(data));
     }
 
     if (Array.isArray(data.kategori_skorlari) && data.kategori_skorlari.length > 0) {
