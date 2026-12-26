@@ -207,5 +207,21 @@
   </div>
 
   <script src="./app.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        var origin = window.location.origin.replace(/\/+$/, "");
+        var apiInput = document.getElementById("apiUrlInput");
+        var testBtn = document.getElementById("testConnectionBtn");
+        if (apiInput && origin && origin !== "null") {
+          apiInput.value = origin;
+          apiInput.dispatchEvent(new Event("input", { bubbles: true }));
+          if (testBtn) {
+            testBtn.click();
+          }
+        }
+      }
+    });
+  </script>
 </body>
 </html>
