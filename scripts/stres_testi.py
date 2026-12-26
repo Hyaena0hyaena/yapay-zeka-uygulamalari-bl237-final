@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""BİLGE 3 Katmanlı Hibrit Anlamsal Arama ve Web Rerank — Stres Testi Aracı.
+"""BİLGE 3 Katmanlı Hibrit Arama ve Web Rerank — Sıkı Stres Testi Aracı.
 
 Yalnızca Python standart kütüphanelerini kullanır; ek kurulum gerektirmez.
+Her sorguda yalnızca `karar_modu` değil, `beklenen_ekip` (ve çoklu sorun
+senaryosunda birincil + ikincil ekip eşleşmesi) birlikte doğrulanır.
+
 Kullanım:
     python scripts/stres_testi.py --url https://ornek.trycloudflare.com
-    python scripts/stres_testi.py --url http://127.0.0.1:8000 --web-modu oto
+    python scripts/stres_testi.py --url http://127.0.0.1:8000 --esik 52.0 --web-modu oto
 """
 
 from __future__ import annotations
@@ -16,20 +19,62 @@ import time
 import urllib.error
 import urllib.request
 
-SORGULAR = [
-    "Outlook açılmıyor, sürekli şifre sorup duruyor",
-    "kanka pcden ses gelmiyo kulaklik takili ama tik yok",
-    "internet yok",
-    "Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum",
-    "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
-    "RTX 4060 ekran kartım oyunlarda 95 derece oluyor ne yapayım?",
-    "Bugün hava nasıl olacak, dışarı çıkayım mı?",
+TEST_SENARYOLARI = [
+    {
+        "id": 1,
+        "sorgu": "Outlook açılmıyor, sürekli şifre sorup duruyor",
+        "beklenen_mod": "kurumsal_kb",
+        "beklenen_ekip": "E-Posta / Ofis Uygulamaları",
+        "beklenen_ekipler_kumesi": None,
+    },
+    {
+        "id": 2,
+        "sorgu": "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
+        "beklenen_mod": "kurumsal_kb",
+        "beklenen_ekip": "İşletim Sistemi / İmaj",
+        "beklenen_ekipler_kumesi": None,
+    },
+    {
+        "id": 3,
+        "sorgu": "internet yok",
+        "beklenen_mod": "kurumsal_kb",
+        "beklenen_ekip": "Ağ / İnternet / VPN",
+        "beklenen_ekipler_kumesi": None,
+    },
+    {
+        "id": 4,
+        "sorgu": "Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum",
+        "beklenen_mod": "kurumsal_kb",
+        "beklenen_ekip": "Ağ / İnternet / VPN + Ağ Yazıcısı",
+        "beklenen_ekipler_kumesi": {"Ağ / İnternet / VPN", "Ağ Yazıcısı"},
+    },
+    {
+        "id": 5,
+        "sorgu": "kanka pcden ses gelmiyo kulaklik takili ama tik yok",
+        "beklenen_mod": "hibrit_web",
+        "beklenen_ekip": "Genel IT Destek (Katalog Dışı)",
+        "beklenen_ekipler_kumesi": None,
+    },
+    {
+        "id": 6,
+        "sorgu": "Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor",
+        "beklenen_mod": "hibrit_web",
+        "beklenen_ekip": "Genel IT Destek (Katalog Dışı)",
+        "beklenen_ekipler_kumesi": None,
+    },
+    {
+        "id": 7,
+        "sorgu": "Bugün hava nasıl olacak, dışarı çıkayım mı?",
+        "beklenen_mod": "kapsam_disi",
+        "beklenen_ekip": "IT Kapsamı Dışı",
+        "beklenen_ekipler_kumesi": None,
+    },
 ]
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="BİLGE 3 Katmanlı Hibrit API stres testi koşucusu"
+        description="BİLGE 3 Katmanlı Hibrit API sıkı stres testi koşucusu"
     )
     parser.add_argument(
         "--url",
@@ -89,37 +134,73 @@ def kisalt(metin: str, limit: int) -> str:
     return metin if len(metin) <= limit else metin[: limit - 3] + "..."
 
 
+def kontrol_et(senaryo: dict, veri: dict) -> tuple[bool, str, str]:
+    karar_modu = str(veri.get("karar_modu") or "")
+    birincil = str(veri.get("onerilen_ekip") or veri.get("tahmini_kategori") or "-")
+    ikincil_list = veri.get("ikincil_birimler")
+    if not isinstance(ikincil_list, list):
+        ikincil_tek = veri.get("ikincil_birim")
+        ikincil_list = [ikincil_tek] if ikincil_tek else []
+
+    ekip_ozet = birincil if not ikincil_list else f"{birincil} + {', '.join(ikincil_list)}"
+    hatalar = []
+
+    if karar_modu != senaryo["beklenen_mod"]:
+        hatalar.append(f"mod={karar_modu} (beklenen={senaryo['beklenen_mod']})")
+
+    beklenen_kume = senaryo.get("beklenen_ekipler_kumesi")
+    if beklenen_kume is not None:
+        alinan_kume = {birincil} | set(ikincil_list)
+        if not beklenen_kume.issubset(alinan_kume):
+            hatalar.append(
+                f"ekipler={sorted(alinan_kume)} (beklenen={sorted(beklenen_kume)})"
+            )
+    else:
+        if birincil != senaryo["beklenen_ekip"]:
+            hatalar.append(f"ekip={birincil} (beklenen={senaryo['beklenen_ekip']})")
+        if karar_modu == "hibrit_web" and ikincil_list:
+            hatalar.append(f"hibrit_web ikincil_birimler boş olmalı ({ikincil_list})")
+
+    return len(hatalar) == 0, ekip_ozet, "; ".join(hatalar)
+
+
 def main() -> None:
     args = parse_args()
     base_url = args.url.strip().rstrip("/")
 
-    print("=" * 116)
-    print("BİLGE 3 KATMANLI HİBRİT ARAMA VE WEB RERANK — STRES TESTİ")
+    print("=" * 132)
+    print("BİLGE 3 KATMANLI HİBRİT ARAMA — SIKI STRES TESTİ (Karar Modu + Ekip Doğrulaması)")
     print(f"Hedef API: {base_url} | Eşik: %{args.esik} | Web Modu: {args.web_modu}")
-    print("=" * 116)
+    print("=" * 132)
 
-    code, health, err, ms = http_json(f"{base_url}/", method="GET", timeout=args.timeout)
+    code, health, err, ms = http_json(f"{base_url}/durum", method="GET", timeout=args.timeout)
+    if code == 404:
+        code, health, err, ms = http_json(f"{base_url}/", method="GET", timeout=args.timeout)
     if code != 200 or not isinstance(health, dict) or health.get("durum") != "calisiyor":
         print(f"HATA: API sağlık kontrolü başarısız ({err or code}). Sunucu adresini doğrulayın.")
         sys.exit(1)
 
     print(
         f"Bağlantı OK ({ms} ms) | Model: {health.get('model')} | Cihaz: {health.get('cihaz')} | "
-        f"Katalog: {health.get('katalog_sayisi')} | Web Aktif: {health.get('web_arama_aktif', '-')}"
+        f"Katalog: {health.get('katalog_sayisi')} kart ({health.get('kategori_sayisi', '-')} kategori) | "
+        f"Depolama: {health.get('depolama', '-')}"
     )
-    print("-" * 116)
+    print("-" * 132)
 
     header = (
-        f"{'#':<3} {'Sorgu':<44} {'Karar Modu':<14} {'Yerel Skor':<11} "
-        f"{'Yönlendirilen Ekip':<27} {'Web':<5} {'Süre':<8}"
+        f"{'#':<3} {'Sorgu':<40} {'Mod':<12} {'Skor':<7} "
+        f"{'Alınan Ekip':<34} {'Web':<4} {'Süre':<8} {'Sonuç'}"
     )
     print(header)
-    print("-" * 116)
+    print("-" * 132)
 
-    mod_sayaci: dict[str, int] = {}
+    gecen = 0
+    kalan = 0
     uyarilar: list[str] = []
 
-    for idx, sorgu in enumerate(SORGULAR, start=1):
+    for senaryo in TEST_SENARYOLARI:
+        idx = senaryo["id"]
+        sorgu = senaryo["sorgu"]
         govde = {
             "aciklama": sorgu,
             "top_k": 3,
@@ -133,40 +214,43 @@ def main() -> None:
         )
 
         if status != 200 or not isinstance(data, dict):
-            print(f"{idx:<3} {kisalt(sorgu, 42):<44} {'HATA':<14} {'-':<11} {kisalt(str(req_err), 25):<27} {'0':<5} {client_ms:>5.1f}ms")
+            kalan += 1
+            print(
+                f"{idx:<3} {kisalt(sorgu, 38):<40} {'HATA':<12} {'-':<7} "
+                f"{kisalt(str(req_err), 32):<34} {'0':<4} {client_ms:>5.1f}ms KALDI"
+            )
             continue
 
-        karar_modu = str(data.get("karar_modu") or data.get("karar") or "-")
-        mod_sayaci[karar_modu] = mod_sayaci.get(karar_modu, 0) + 1
-
-        yerel_skor = f"%{data.get('en_yuksek_skor', 0.0)}"
-        if karar_modu == "kapsam_disi":
-            ekip = "- (Kapsam Dışı)"
+        ok, ekip_ozet, sebep = kontrol_et(senaryo, data)
+        if ok:
+            gecen += 1
         else:
-            ekip = str(data.get("tahmini_kategori") or "-")
-            if data.get("coklu_sorun") and data.get("ikincil_birim"):
-                ekip = f"{ekip} + {data['ikincil_birim']}"
+            kalan += 1
 
-        web_sonuclari = data.get("web_sonuclari") or []
-        web_sayisi = len(web_sonuclari)
+        karar_modu = str(data.get("karar_modu") or "-")
+        yerel_skor = f"%{data.get('en_yuksek_skor', 0.0)}"
+        web_sayisi = len(data.get("web_sonuclari") or [])
         gecikme = data.get("gecikme_ms", client_ms)
+        sonuc_etiketi = "GEÇTİ" if ok else f"KALDI ({sebep})"
 
         if data.get("web_uyari"):
             uyarilar.append(f"#{idx}: {data['web_uyari']}")
 
         print(
-            f"{idx:<3} {kisalt(sorgu, 42):<44} {karar_modu:<14} {yerel_skor:<11} "
-            f"{kisalt(ekip, 25):<27} {web_sayisi:<5} {gecikme:>5}ms"
+            f"{idx:<3} {kisalt(sorgu, 38):<40} {karar_modu:<12} {yerel_skor:<7} "
+            f"{kisalt(ekip_ozet, 32):<34} {web_sayisi:<4} {gecikme:>5}ms {sonuc_etiketi}"
         )
 
-    print("-" * 116)
-    ozet = ", ".join(f"{k}: {v}" for k, v in sorted(mod_sayaci.items()))
-    print(f"Karar Modu Dağılımı: {ozet or 'Sonuç yok'}")
+    print("-" * 132)
+    toplam = len(TEST_SENARYOLARI)
+    print(f"ÖZET: {gecen}/{toplam} test GEÇTİ, {kalan} test KALDI.")
     if uyarilar:
         print("Web Uyarıları:")
         for u in uyarilar:
             print(f"  - {u}")
-    print("=" * 116)
+    print("=" * 132)
+    if kalan > 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
