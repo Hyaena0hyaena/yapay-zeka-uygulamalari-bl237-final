@@ -53,8 +53,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--esik",
         type=float,
-        default=45.0,
-        help="Güven eşiği yüzdesi (varsayılan: 45.0)",
+        default=52.0,
+        help="Güven eşiği yüzdesi (varsayılan: 52.0)",
     )
     parser.add_argument(
         "--tekrar-esigi",
@@ -241,6 +241,16 @@ def write_csv_report(rows: list[dict]) -> None:
             writer.writerow(row)
 
 
+def _yukle_klasik_baseline() -> dict | None:
+    try:
+        sys.path.insert(0, str(SCRIPT_DIR))
+        import baseline_karsilastirma  # type: ignore
+
+        return baseline_karsilastirma.baseline_calistir()
+    except Exception:
+        return None
+
+
 def write_markdown_report(
     rows: list[dict],
     base_url: str,
@@ -248,6 +258,7 @@ def write_markdown_report(
     esik: float,
     tekrar_esigi: float,
     summary: dict,
+    baseline_ozet: dict | None = None,
 ) -> None:
     lines = [
         "# BİLGE Akıllı IT Teknik Destek — Otomatik API Test Sonuçları",
@@ -264,11 +275,44 @@ def write_markdown_report(
         f"  - **Klasik Arama (`eslesen_sayisi > 0`) Yakalama Oranı:** {summary['klasik_yakalanan']}/{summary['zorlu_toplam']} (`%{summary['klasik_orani']}`)",
         f"  - **BİLGE Anlamsal Eşleştirme Yakalama Oranı:** {summary['bilge_yakalanan']}/{summary['zorlu_toplam']} (`%{summary['bilge_orani']}`)",
         "",
-        "## Detaylı Test Tablosu",
-        "",
-        "| " + " | ".join(CSV_COLUMNS) + " |",
-        "| " + " | ".join(["---"] * len(CSV_COLUMNS)) + " |",
     ]
+
+    if baseline_ozet and isinstance(baseline_ozet.get("sayaclar"), dict):
+        bs = baseline_ozet["sayaclar"]
+        metin_testleri = [r for r in rows if r["_raw_http"] == 200]
+        bilge_metin_gecen = sum(1 for r in metin_testleri if r["Başarı"] == "GEÇTİ")
+        bilge_metin_toplam = len(metin_testleri)
+        bilge_metin_oran = (
+            round((bilge_metin_gecen / bilge_metin_toplam) * 100.0, 1)
+            if bilge_metin_toplam > 0
+            else 0.0
+        )
+
+        def _pct(a: int, b: int) -> str:
+            return f"%{round((a / b) * 100.0, 1)}" if b > 0 else "%0.0"
+
+        lines.extend(
+            [
+                "## Yöntem Karşılaştırması (Ctrl+F vs. TF-IDF vs. BM25 vs. BİLGE)",
+                "",
+                "| Yöntem | Genel Başarı (T01–T13) | Parafraz + Yazım Hatalı (6 Test) |",
+                "| --- | --- | --- |",
+                f"| **Ctrl+F (Birebir Alt Dize)** | {bs['ctrl_f']['gecen']}/{bs['ctrl_f']['toplam']} (`{_pct(bs['ctrl_f']['gecen'], bs['ctrl_f']['toplam'])}`) | {bs['ctrl_f']['zorlu_gecen']}/{bs['ctrl_f']['zorlu_toplam']} (`{_pct(bs['ctrl_f']['zorlu_gecen'], bs['ctrl_f']['zorlu_toplam'])}`) |",
+                f"| **TF-IDF (Kelime + Char 3–5 gram)** | {bs['tfidf']['gecen']}/{bs['tfidf']['toplam']} (`{_pct(bs['tfidf']['gecen'], bs['tfidf']['toplam'])}`) | {bs['tfidf']['zorlu_gecen']}/{bs['tfidf']['zorlu_toplam']} (`{_pct(bs['tfidf']['zorlu_gecen'], bs['tfidf']['zorlu_toplam'])}`) |",
+                f"| **BM25 (BM25Okapi)** | {bs['bm25']['gecen']}/{bs['bm25']['toplam']} (`{_pct(bs['bm25']['gecen'], bs['bm25']['toplam'])}`) | {bs['bm25']['zorlu_gecen']}/{bs['bm25']['zorlu_toplam']} (`{_pct(bs['bm25']['zorlu_gecen'], bs['bm25']['zorlu_toplam'])}`) |",
+                f"| **BILGEM-AI/Bilge-embedding-1B (`%{esik}`)** | {bilge_metin_gecen}/{bilge_metin_toplam} (`%{bilge_metin_oran}`) | {summary['bilge_yakalanan']}/{summary['zorlu_toplam']} (`%{summary['bilge_orani']}`) |",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "## Detaylı Test Tablosu",
+            "",
+            "| " + " | ".join(CSV_COLUMNS) + " |",
+            "| " + " | ".join(["---"] * len(CSV_COLUMNS)) + " |",
+        ]
+    )
 
     for row in rows:
         cells = [escape_md(row[col]) for col in CSV_COLUMNS]
@@ -407,9 +451,16 @@ def main() -> None:
     }
 
     # 4) CSV ve Markdown raporlarını yaz
+    baseline_ozet = _yukle_klasik_baseline()
     write_csv_report(results)
     write_markdown_report(
-        results, base_url, health_data, args.esik, args.tekrar_esigi, summary
+        results,
+        base_url,
+        health_data,
+        args.esik,
+        args.tekrar_esigi,
+        summary,
+        baseline_ozet=baseline_ozet,
     )
 
     print("-" * 78)
