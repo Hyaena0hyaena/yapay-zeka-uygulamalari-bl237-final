@@ -39,8 +39,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--esik",
         type=float,
-        default=45.0,
-        help="Kurumsal bilgi tabanı güven eşiği %% (varsayılan: 45.0)",
+        default=52.0,
+        help="Kurumsal bilgi tabanı güven eşiği %% (varsayılan: 52.0)",
     )
     parser.add_argument(
         "--web-modu",
