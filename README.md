@@ -1,52 +1,77 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Hyaena0hyaena/yapay-zeka-uygulamalari-bl237-final/blob/main/backend/bilge_colab_api.ipynb)
+
 # BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici
 
 **Çukurova Üniversitesi — Kozan Meslek Yüksekokulu**  
 **Ders:** BL237 Yapay Zeka Uygulamaları (Final Projesi)  
- 
+**Öğrenci:** Hayri Altan Altay  
 
-**BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici**, kurum içi IT yardım masasına günlük dille veya yazım hatalarıyla iletilen arıza bildirimlerini **TÜBİTAK BİLGEM** tarafından geliştirilen Türkçe anlamsal temsil modeli (`BILGEM-AI/Bilge-embedding-1B`) kullanarak teknik çözüm kataloğu ve geçmiş destek kayıtlarıyla eşleştiren uçtan uca bir web uygulamasıdır.
+**BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici**, kurum içi IT yardım masasına günlük dille veya yazım hatalarıyla iletilen arıza bildirimlerini **TÜBİTAK BİLGEM** tarafından geliştirilen Türkçe anlamsal temsil modeli (`BILGEM-AI/Bilge-embedding-1B`) kullanarak **3 Katmanlı Hibrit Anlamsal Arama ve Web Yeniden Sıralama (BİLGE Rerank)** mimarisiyle çözen, tek tıkla açılabilen uçtan uca bir web uygulamasıdır.
 
 ---
 
 ## Problem ve Çözüm
 
 ### Problem
-IT teknik destek birimlerine gelen taleplerin büyük kısmı teknik terimler yerine günlük konuşma diliyle (ör. *"e-imza kartını takıyorum sistem hiç oralı olmuyor"*, *"koridordki kamra siyh ekrna düştü"*) iletilir. Klasik anahtar kelime (`Ctrl+F`) aramaları eş anlamlı ifadeleri, parafrazları ve yazım hatalarını yakalayamaz; aynı arızanın son günlerde tekrarlayıp tekrarlamadığı gözden kaçabilir.
+IT teknik destek birimlerine gelen taleplerin büyük kısmı teknik terimler yerine günlük konuşma diliyle (ör. *"kanka pcden ses gelmiyo kulaklik takili ama tik yok"*, *"e-imza kartını takıyorum sistem hiç oralı olmuyor"*) iletilir. Klasik anahtar kelime (`Ctrl+F`) aramaları eş anlamlı ifadeleri, parafrazları ve yazım hatalarını yakalayamaz. Öte yandan yerel bilgi tabanında bulunmayan teknik sorunlar (ör. *"RTX 4060 oyunlarda 95 derece"*, *"Outlook sürekli şifre soruyor"*) cevapsız kalabilir veya IT kapsamı dışındaki sorular (*"bugün hava nasıl"*) yanlış birimlere yönlendirilebilir.
 
 ### Çözüm
-BİLGE, tüm teknik çözüm kartlarını, 5 ana kategori prototipini ve geçmiş destek kayıtlarını yüksek boyutlu vektör uzayında indeksler. Yeni bir arıza açıklaması geldiğinde kosinüs benzerliği ile en uygun çözüm kartlarını, tahmini kategoriyi, aciliyet düzeyini ve benzer geçmiş kayıtları milisaniyeler içinde sunar.
+BİLGE, tüm çözüm kartlarını (30 kart), 5 ana kategori prototipini, son 30 güne ait geçmiş destek kayıtlarını (15 kayıt) ve kapsam referans cümlelerini vektör uzayında indeksler. Her yeni sorguyu **3 katmanlı karar motorundan** geçirerek kapsam dışı soruları ayırır, kurumsal havuzdaki arızalara anında çözüm kartı ve tekrarlayan arıza uyarısı sunar, havuz dışındaki gerçek IT sorunlarında ise canlı internet kaynaklarını çekip `Bilge-embedding-1B` ile yeniden sıralar.
 
 ### Özgün Özellikler
-- **Güven Eşiği Kilidi:** En yüksek benzerlik skoru belirlenen eşik değerinin (varsayılan `%45`) altında kalırsa sistem yanlış yönlendirme yapmaz; `dusuk_guven_teknisyene_aktar` kararı vererek kaydı teknisyene aktarır ve şeffaflık amacıyla en yakın adayı *"Düşük Güven Adayı"* etiketiyle gösterir.
-- **Kategori Prototip Vektörleri:** 5 ana kategori (*Donanım*, *İşletim Sistemi / İmaj*, *Ağ Yazıcısı*, *E-İmza / Sertifika*, *CCTV / Kamera*) için o kategoriye ait kartların L2-normalize edilmiş ortalama prototip vektörleri hesaplanır ve tüm kategoriler için benzerlik dağılımı saf CSS bar grafiğiyle gösterilir.
-- **Tekrarlayan Arıza Tespiti:** Gelen açıklama son 30 güne ait geçmiş kayıtlarla karşılaştırılır; tekrar eşiği (varsayılan `%65`) üzerindeki eşleşmeler turuncu uyarı kutusuyla listelenir. Ayrıca çözülen yeni kayıtlar `POST /ticket-ekle` ile anlık olarak vektör matrisine eklenebilir.
-- **Klasik Arama (`Ctrl+F`) vs. BİLGE Karşılaştırması:** Her sorguda Türkçe büyük/küçük harf uyumlu klasik kelime araması da çalıştırılarak anlamsal eşleştirmenin farkı yan yana gösterilir.
-- **Etkileşimli Çözüm Adımları:** Önerilen her kartta işaretlenebilir checkbox kontrol adımları ve canlı tamamlanma sayacı (`X/4 adım tamamlandı`) bulunur.
-- **Yerel Geçmiş ve Dışa Aktarma:** Çözüldü veya teknisyene aktarıldı olarak işaretlenen kayıtlar tarayıcı `localStorage` üzerinde saklanır; Excel Türkçe karakter uyumlu UTF-8 BOM'lu **CSV** veya **JSON** formatında indirilebilir.
+- **3 Katmanlı Karar Motoru (`kapsam_disi` / `kurumsal_kb` / `hibrit_web`):** IT dışı sorguları engeller, kurumsal arızaları katalogla eşleştirir, katalog dışı teknik sorunları canlı web + BİLGE anlamsal sıralama ile destekler.
+- **Tek Tıkla Çalışan Canlı Arayüz:** Colab'de üretilen `trycloudflare.com` adresine doğrudan tıklanarak ek dosya indirmeden koyu temalı arayüz açılır ve `window.location.origin` + `GET /durum` üzerinden otomatik bağlanır.
+- **Çoklu Sorun / İkincil Birim Algılama:** Çift problemli taleplerde (ör. *"Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum"*) birincil ekibe ek olarak `ikincil_birim` uyarısı üretilir.
+- **Tekrarlayan Arıza Tespiti:** Son 30 güne ait geçmiş ticket'larla benzerlik (`≥ %65`) taraması yapılır; çözülen yeni kayıtlar `POST /ticket-ekle` ile anlık olarak vektör matrisine eklenir.
+- **Klasik Arama (`Ctrl+F`) vs. BİLGE Karşılaştırması:** Her sorguda Türkçe büyük/küçük harf uyumlu klasik kelime araması ile anlamsal eşleştirmenin farkı yan yana gösterilir.
+- **Etkileşimli Adımlar ve Dışa Aktarma:** İşaretlenebilir checkbox çözüm adımları, canlı tamamlanma sayacı, `localStorage` geçmiş tablosu ve Excel Türkçe karakter uyumlu UTF-8 BOM **CSV** / **JSON** dışa aktarma.
 
 ---
 
 ## Neden `BILGEM-AI/Bilge-embedding-1B`?
 
-1. **Türkçe Odaklı Anlamsal Temsil:** TÜBİTAK BİLGEM tarafından geliştirilen model, Türkçe ek yapısını, günlük dil ifadelerini ve teknik kavram ilişkilerini yüksek doğrulukla temsil eder.
-2. **Halüsinasyon Riskini Azaltan Deterministik Eşleştirme:** Üretken dil modellerinin (LLM) aksine uydurma çözüm adımı üretmez; yalnızca onaylı teknik çözüm kataloğundaki kartlar arasında kosinüs benzerliği ve güven eşiği kuralıyla seçim yapar.
-3. **Colab T4 GPU Üzerinde Hızlı Çalışma:** `1B` parametreli mimarisi ücretsiz Google Colab T4 GPU belleğine rahatlıkla sığar ve tekil sorguları düşük gecikme (`ms`) ile yanıtlar.
+1. **Türkçe Odaklı ve Çapraz Dilli Anlamsal Temsil:** TÜBİTAK BİLGEM tarafından geliştirilen model, Türkçe günlük dil ifadelerini ve yazım hatalarını yüksek doğrulukla temsil ederken, Türkçe sorgularla İngilizce/Türkçe teknik web kaynaklarını da çapraz dilli kosinüs benzerliğiyle başarıyla sıralar.
+2. **Halüsinasyon Riskini Azaltan Deterministik Eşleştirme:** Üretken dil modellerinin (LLM) aksine uydurma çözüm adımı üretmez; yalnızca onaylı teknik çözüm kartları ve gerçek kaynak bağlantıları arasında şeffaf skorlarla seçim yapar.
+3. **Colab T4 GPU Üzerinde Hızlı Çalışma:** `1B` parametreli mimarisi ücretsiz Google Colab T4 GPU (`cuda`) belleğine rahatlıkla sığar ve yerel katalog sorgularını `~60–90 ms` aralığında yanıtlar.
 
 ---
 
-## Sistem Mimarisi
+## Sistem Mimarisi (3 Katmanlı Hibrit Karar Motoru)
 
 ```mermaid
 flowchart LR
-    U["Kullanıcı / IT Destek Personeli"] --> FE["Web Arayüzü (frontend/index.html)"]
-    FE -->|"HTTPS (JSON / CORS)"| CF["Cloudflare HTTPS Tünel (trycloudflare.com)"]
-    CF --> API["FastAPI Sunucusu (Google Colab)"]
-    API --> EMB["BILGEM-AI/Bilge-embedding-1B & Kosinüs Benzerliği"]
-    EMB --> DEC["Güven Eşiği Kararı & Tekrar Analizi"]
-    DEC -->|"Çözüm Kartları / Kategori / Tekrar Uyarısı"| FE
-    FE --> RES["Sonuç Ekranı & Yerel Kayıt Geçmişi (CSV/JSON)"]
+    U["Kullanıcı / Tarayıcı"] -->|"Tek Tık HTTPS (GET /)"| CF["Cloudflare HTTPS Tünel (trycloudflare.com)"]
+    CF --> API["FastAPI Sunucusu (Google Colab T4 GPU)"]
+    API -->|"HTML/CSS/JS + Vary: Accept"| U
+    API --> EMB["BILGEM-AI/Bilge-embedding-1B (CUDA • Kosinüs Benzerliği)"]
+    EMB --> L1{"Katman 1: Kapsam Kontrolü"}
+    L1 -->|"IT Dışı (kapsam_disi)"| OUT1["Turuncu Uyarı + 3 Örnek IT Sorgusu"]
+    L1 -->|"Yerel Skor >= %52 (kurumsal_kb)"| OUT2["Kurumsal Kartlar + Birincil/İkincil Ekip + Tekrar Analizi"]
+    L1 -->|"IT İçi & Skor < %52 veya Zorunlu Web (hibrit_web)"| WEB["Çoklu DDGS + SuperUser + Wikipedia TR"]
+    WEB -->|"BİLGE Anlamsal Rerank (Top-3)"| OUT3["İnternet Kaynakları + Yerel Özet"]
 ```
+
+### Karar Motoru Katmanları ve Kalibre Sabitler
+- **Model ve Donanım:** `BILGEM-AI/Bilge-embedding-1B` (Google Colab **T4 GPU / CUDA**, L2-normalize vektörler ve kosinüs benzerliği).
+- **Katman 1 — Kapsam Dışı Koruması (`kapsam_disi`):** Başlangıçta bir kez vektörleştirilen IT destek referans cümleleri ile günlük sohbet referans cümleleri karşılaştırılır (`ESIK_IT_KAPSAM = 38.0`, `KAPSAM_DISI_MARJ = 4.0`). Yerel bilgi tabanında düşük skor alan ve IT kapsamı dışında kalan sorgular (*"Bugün hava nasıl olacak?"*, *"Yemekhanede ne var?"*) engellenir; uydurma çözüm kartı veya yanıltıcı ekip yönlendirmesi yapılmaz.
+- **Katman 2 — Kurumsal Bilgi Tabanı (`kurumsal_kb`):** Sorgu `ESIK_KURUMSAL = 52.0` eşiğini geçtiğinde 30 kartlık katalog ve 15 geçmiş destek kaydı üzerinden en uygun çözüm kartları, tekrarlayan arıza uyarıları ve **1. eşleşen kartın kategorisine göre birincil ekip yönlendirmesi** döndürülür. İkinci bir farklı kategori de yüksek benzerlik gösteriyorsa (`ESIK_IKINCIL_BIRIM = 42.0`) `coklu_sorun` / `ikincil_birim` uyarısı eklenir.
+- **Katman 3 — Hibrit Web + BİLGE Anlamsal Yeniden Sıralama (`hibrit_web`):** IT kapsamında olup yerel 30 kart eşiğinin altında kalan teknik sorgularda (ör. *"RTX 4060 95 derece"*, *"Outlook sürekli şifre soruyor"*) veya kullanıcı `web_modu: "zorunlu"` seçtiğinde çoklu **DDGS** motorları (`bing`, `yahoo`, `brave`, `duckduckgo`) ile Colab veri merkezi IP engellerine karşı ücretsiz JSON API yedeklerinden (**StackExchange SuperUser** + **Türkçe Wikipedia**) aday kaynaklar toplanır. Tüm adaylar `Bilge-embedding-1B` ile çapraz dilli (Türkçe sorgu → İngilizce/Türkçe teknik kaynak) anlamsal olarak yeniden sıralanır ve en alakalı ilk **3** kaynak döndürülür.
+
+---
+
+## Tek Tıkla Çalışan Canlı Arayüz ve API Uç Noktaları
+
+- **Sıfır Kurulum Canlı Arayüz:** Colab 6. hücrenin ürettiği `https://...trycloudflare.com` adresine doğrudan tarayıcıda tıklandığında FastAPI `GET /` rotası `Accept` başlığına göre içerik müzakeresi yapar (`Vary: Accept`): tarayıcılara doğrudan koyu temalı BİLGE web arayüzünü (`index.html`, `style.css`, `app.js`), API istemcilerine ise durum JSON'unu döndürür.
+- **Otomatik Bağlantı ve Eşik Senkronu:** Arayüz `http://` veya `https://` üzerinden açıldığında `window.location.origin` değerini adres kutusuna otomatik yazar, `GET /durum` üzerinden yeşil **"Bağlı"** durumuna geçer ve sunucudaki `%52` varsayılan eşiği kaydırıcıya senkronlar *(yerelden `file://` ile açıldığında manuel URL girişi de aynen desteklenir)*.
+- **Güvenli ve Zengin Kontroller:** **Canlı Web Destekli Ara** seçicisi (`oto`: Otomatik Yedek / `zorunlu`: Her Zaman Web'de de Ara / `kapali`: Yalnızca Yerel), renkli Karar Modu rozetleri (`kurumsal_kb` yeşil, `hibrit_web` mavi, `kapsam_disi` turuncu) ve XSS korumalı saf DOM (`textContent`) yapısı.
+
+### API Uç Noktaları
+| Metot | Uç Nokta | Girdi Özeti | Çıktı Özeti |
+| --- | --- | --- | --- |
+| `GET` | `/` | Yok (`Accept` başlığına göre) | Tarayıcıda (`text/html`) BİLGE web arayüzü (`index.html`); API istemcisinde (`application/json`) durum JSON'u (`Vary: Accept`) |
+| `GET` | `/durum` | Yok | `{durum, model, cihaz, katalog_sayisi, gecmis_sayisi, varsayilan_esik, web_arama_aktif}` |
+| `POST` | `/analiz` | `{aciklama, top_k=3, esik=52.0, tekrar_esigi=65.0, web_modu="oto", web_ara=false}` | `{karar, karar_modu, kapsam_mesaji, it_kapsam_skoru, sohbet_kapsam_skoru, en_yuksek_skor, onerilen_ekip, tahmini_kategori, coklu_sorun, ikincil_birim, cozum_onerileri, web_sonuclari, web_uyari, tekrarlayan_ariza, benzer_gecmis_kayitlar, klasik_arama_karsilastirma, gecikme_ms}` *(kısa/boş girdide HTTP 400)* |
+| `POST` | `/ticket-ekle` | `{aciklama, kategori, cozum_id, durum="Çözüldü"}` | `{durum: "eklendi", ticket_id: "TCK-XXX", gecmis_sayisi}` *(boş açıklamada HTTP 400)* |
 
 ---
 
@@ -54,18 +79,20 @@ flowchart LR
 
 ```text
 bilge-it-destek/
-├── README.md                     # Proje dokümantasyonu ve kurulum rehberi
+├── README.md                     # Proje dokümantasyonu, mimari ve test sonuçları
 ├── .gitignore                    # Gizli anahtar ve geçici dosya dışlamaları
 ├── backend/
-│   ├── bilge_colab_api.ipynb     # Google Colab FastAPI + BİLGE + Cloudflare Tunnel not defteri
-│   └── requirements.txt          # Backend Python bağımlılık listesi
+│   ├── bilge_colab_api.ipynb     # 3 Katmanlı Hibrit BİLGE FastAPI + Cloudflare Tunnel Colab not defteri
+│   └── requirements.txt          # Backend Python bağımlılık listesi (ddgs dahil)
 ├── frontend/
-│   ├── index.html                # Kurulum gerektirmeyen Türkçe yardım masası arayüzü
+│   ├── index.html                # Kurulumsuz web arayüzü (window.location.origin otomatik bağlantı)
 │   ├── style.css                 # Koyu temalı, duyarlı (responsive) saf CSS tasarım
-│   └── app.js                    # API iletişimi, XSS korumalı DOM ve CSV/JSON dışa aktarma
+│   └── app.js                    # /durum bağlantısı, 3 karar modu UI, web rerank kartları ve CSV/JSON çıktı
 ├── data/
 │   ├── ariza_katalogu.json       # 5 kategoride 30 anonim/kurgusal çözüm kartı
 │   └── gecmis_kayitlar.json      # Son 30 güne ait 15 anonim destek kaydı
+├── scripts/
+│   └── stres_testi.py            # 7 zorlayıcı sorgu için standart kütüphaneli canlı stres testi aracı
 ├── tests/
 │   ├── test_senaryolari.json     # 14 farklı otomatik API test senaryosu (T01..T14)
 │   ├── run_tests.py              # Standart kütüphaneli otomatik test ve rapor (CSV/MD) koşucusu
@@ -94,71 +121,49 @@ bilge-it-destek/
 ### Backend (Google Colab)
 | Teknoloji / Kütüphane | Kullanım Amacı |
 | --- | --- |
-| **Python 3** | Backend API ve test betiği geliştirme dili |
-| **PyTorch (`torch`) & CUDA** | GPU hızlandırmalı model çıkarımı (Colab'de ön kurulu) |
-| **Sentence-Transformers** | `BILGEM-AI/Bilge-embedding-1B` modelini yükleme ve L2-normalize vektör üretme |
-| **Hugging Face Hub (`huggingface_hub`)** | Colab Secrets (`HF_TOKEN`) ile güvenli model erişimi |
-| **NumPy** | Kosinüs benzerliği (`np.dot`), kategori prototip ortalaması ve dinamik `np.vstack` |
-| **FastAPI, Uvicorn & Pydantic** | REST API uç noktaları, CORS yönetimi ve şema doğrulama |
-| **Cloudflare Tunnel (`cloudflared`)** | Colab yerel portunu (`127.0.0.1:8000`) geçici HTTPS adresine açma |
+| **Python 3** | Backend API, otomatik test ve stres testi betikleri |
+| **PyTorch (`torch`) & CUDA** | T4 GPU hızlandırmalı çıkarım (Colab'de ön kurulu) |
+| **Sentence-Transformers** | `BILGEM-AI/Bilge-embedding-1B` yükleme, L2-normalize vektörleme ve web rerank |
+| **Hugging Face Hub (`huggingface_hub`)** | Colab Secrets (`HF_TOKEN`) veya resmi etkileşimli `login()` oturumu |
+| **NumPy** | Kosinüs benzerliği (`np.dot`), kategori prototipleri ve dinamik `np.vstack` |
+| **FastAPI, Uvicorn & Pydantic** | REST API uç noktaları, içerik müzakereli statik servis (`Vary: Accept`), CORS ve doğrulama |
+| **`ddgs` + SuperUser & Wikipedia TR API** | Çoklu arama motoru ve Colab IP dostu ücretsiz JSON API yedekleri |
+| **Cloudflare Tunnel (`cloudflared`)** | Colab yerel sunucusunu tek tıkla erişilen geçici HTTPS adresine açma |
 
 ### Frontend (Kurulumsuz / Sıfır Bağımlılık)
 | Teknoloji | Kullanım Amacı |
 | --- | --- |
-| **HTML5** | Semantik, erişilebilir yardım masası sayfa yapısı |
+| **HTML5** | Semantik yardım masası arayüzü ve `window.location.origin` otomatik bağlantı |
 | **Saf CSS3** | Sistem fontları, koyu kurumsal tema, duyarlı Grid düzeni ve saf CSS bar grafikleri |
-| **Saf JavaScript (ES6+)** | `fetch` (`AbortController` 20 sn zaman aşımı, `credentials` olmadan), XSS korumalı DOM üretimi, `localStorage`, UTF-8 BOM CSV ve JSON dışa aktarma |
+| **Saf JavaScript (ES6+)** | `fetch` (`AbortController` 30 sn zaman aşımı, `credentials` olmadan), `GET /durum` senkronu, XSS korumalı DOM, `localStorage`, UTF-8 BOM CSV ve JSON dışa aktarma |
 
 ---
 
-## API Uç Noktaları
+## Kurulum ve Hızlı Başlangıç (3 Adım)
 
-| Metot | Uç Nokta | Girdi Özeti | Çıktı Özeti |
-| --- | --- | --- | --- |
-| `GET` | `/` | Yok | `{durum, model, cihaz, katalog_sayisi, gecmis_sayisi, varsayilan_esik}` |
-| `POST` | `/analiz` | `{aciklama, top_k=3, esik=45.0, tekrar_esigi=65.0}` | `{karar, en_yuksek_skor, esik, tekrar_esigi, gecikme_ms, tahmini_kategori, onerilen_aciliyet, en_yakin_aday, cozum_onerileri, kategori_skorlari, tekrarlayan_ariza, benzer_gecmis_kayitlar, klasik_arama_karsilastirma}` *(3 karakterden kısa girdide HTTP 400 + `{hata}`)* |
-| `POST` | `/ticket-ekle` | `{aciklama, kategori, cozum_id, durum="Çözüldü"}` | `{durum: "eklendi", ticket_id: "TCK-XXX", gecmis_sayisi}` *(boş açıklamada HTTP 400 + `{hata}`)* |
+### 1. Google Colab'de Başlatın
+1. Sayfanın en üstündeki **Open In Colab** rozetine tıklayarak [backend/bilge_colab_api.ipynb](backend/bilge_colab_api.ipynb) not defterini açın.
+2. Üst menüden **Çalışma Zamanı → Çalışma zamanı türünü değiştir → T4 GPU** seçin.
+3. Hücreleri 2'den 6'ya sırayla çalıştırın:
+   - **Hücre 2:** Python paketlerini (`ddgs` dahil) ve `cloudflared` aracını kurar.
+   - **Hücre 3:** Colab Secrets içinde `HF_TOKEN` varsa otomatik giriş yapar; yoksa resmi Hugging Face **`login()`** kutusunu açar *(öncesinde [BILGEM-AI/Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) model sayfasından erişim izni ve [Read token](https://huggingface.co/settings/tokens) alınmış olmalıdır)*.
+   - **Hücre 4:** `data/` (30 kart, 15 kayıt) ve `frontend/` (`index.html`, `style.css`, `app.js`) dosyalarını GitHub'dan otomatik indirip doğrular.
+   - **Hücre 5 & 6:** Modeli GPU'ya yükler, 3 Katmanlı Hibrit API'yi ve Cloudflare Tunnel'ı başlatarak canlı `https://...trycloudflare.com` adresini ekrana yazar.
 
----
+### 2. Tek Tıkla Arayüzü Kullanın
+- 6. hücrenin çıktısındaki `https://...trycloudflare.com` bağlantısına tarayıcınızda doğrudan tıklayın.
+- BİLGE web arayüzü hiçbir dosya indirmeden açılır, kendi adresini otomatik doldurur ve `GET /durum` üzerinden yeşil **"Bağlı"** durumuna (`CUDA`, `30 kart`, `15 kayıt`, `%52` eşik) geçer.
+- İsterseniz yerel bilgisayarınızdaki [frontend/index.html](frontend/index.html) dosyasını `file://` üzerinden açıp tünel adresini elle yapıştırarak da kullanabilirsiniz.
 
-## Adım Adım Kurulum ve Çalıştırma Rehberi
-
-### 1. Hugging Face Model İzni ve Token Oluşturma
-1. Hugging Face hesabınızla oturum açın ve **`BILGEM-AI/Bilge-embedding-1B`** model sayfasından erişim koşullarını onaylayın.
-2. Hugging Face **Settings → Access Tokens** bölümünden yalnızca **Read** yetkisine sahip yeni bir erişim anahtarı oluşturup kopyalayın.
-
-### 2. Google Colab Backend Sunucusunu Başlatma
-1. [backend/bilge_colab_api.ipynb](backend/bilge_colab_api.ipynb) dosyasını Google Colab'e yükleyin.
-2. Üst menüden **Çalışma Zamanı → Çalışma zamanı türünü değiştir → T4 GPU** seçeneğini etkinleştirin.
-3. Sol menüdeki **Secrets (Anahtar simgesi)** sekmesine `HF_TOKEN` adıyla kopyaladığınız Hugging Face token'ını ekleyin ve **Not defteri erişimi** anahtarını açın.
-4. Hücreleri sırayla çalıştırın:
-   - **Hücre 1:** Kütüphaneleri ve `cloudflared` aracını kurar.
-   - **Hücre 2:** `HF_TOKEN` ile oturum açar; `/content/data/` altında yoksa dosya yükleme penceresi açarak [data/ariza_katalogu.json](data/ariza_katalogu.json) ve [data/gecmis_kayitlar.json](data/gecmis_kayitlar.json) dosyalarını yüklemenizi ister ve JSON şemasını doğrular.
-   - **Hücre 3:** `BILGEM-AI/Bilge-embedding-1B` modelini yükler, 30 kartı, 5 kategori prototipini ve 15 geçmiş kaydı vektörleştirir.
-   - **Hücre 4:** FastAPI uygulamasını ve uç noktaları tanımlar.
-   - **Hücre 5:** `uvicorn` sunucusunu (`127.0.0.1:8000`) ve Cloudflare Tunnel'ı başlatarak canlı `https://...trycloudflare.com` adresini ekrana yazar.
-
-> **Not:** Sunucuyu yeniden başlatmanız gerekirse port çakışmasını önlemek için **Çalışma Zamanı → Oturumu yeniden başlat** seçeneğini kullanıp hücreleri baştan çalıştırın.
-
-### 3. Web Arayüzünü Açma ve Test Etme
-1. Bilgisayarınızda [frontend/index.html](frontend/index.html) dosyasına doğrudan çift tıklayarak tarayıcıda açın (npm, bundler veya yerel sunucu gerekmez).
-2. Üst bağlantı çubuğundaki **Colab API Adresi** kutusuna Colab Hücre 5 çıktısında verilen `https://...trycloudflare.com` adresini yapıştırın.
-3. **Bağlantıyı Test Et** butonuna tıklayarak yeşil **Bağlı** rozetini, `CUDA` cihaz bilgisini ve katalog/geçmiş sayılarını doğrulayın.
-4. Hazır senaryo butonlarından birini seçerek veya kendi arıza açıklamanızı yazarak **Arızayı Analiz Et** butonuna basın.
-
-### 4. Otomatik API Testlerini Çalıştırma
-`tests/run_tests.py` yalnızca Python standart kütüphanelerini kullanır.
-
-- **Google Colab içinde (sunucu aynı oturumda çalışırken yerel adresten):**
+### 3. Canlı Stres Testi ve Katalog Testlerini Çalıştırın (İsteğe Bağlı)
+- **7 soruluk 3 Katmanlı Hibrit Stres Testi ([scripts/stres_testi.py](scripts/stres_testi.py)):**
   ```bash
-  python tests/run_tests.py
+  python scripts/stres_testi.py --url https://ornek.trycloudflare.com --esik 52.0 --web-modu oto
   ```
-- **Dışarıdan canlı Cloudflare Tunnel adresi üzerinden:**
+- **14 senaryoluk katalog test koşucusu ([tests/run_tests.py](tests/run_tests.py)):**
   ```bash
   python tests/run_tests.py --url https://ornek.trycloudflare.com --esik 45.0 --tekrar-esigi 65.0
   ```
-
-Komut tamamlandığında özet metrikler terminale yazdırılır ve `tests/test_sonuclari.csv` ile `tests/test_sonuclari.md` dosyaları oluşturulur.
 
 ---
 
@@ -217,11 +222,29 @@ Sunucu kapalıyken veya geçersiz bir API adresi girildiğinde arayüz kırmız�
 
 ## Test Sonuçları
 
-Testler Google Colab **T4 GPU (`cuda`)** ortamında `BILGEM-AI/Bilge-embedding-1B` modeli, 30 katalog kartı ve 15 geçmiş kayıt üzerinde `tests/run_tests.py` ile çalıştırılmıştır.
+### A) Canlı 7 Soruluk 3 Katmanlı Hibrit Stres Testi (`T4 GPU / CUDA`, `esik: 52.0`, `web_modu: "oto"`)
 
-### Varsayılan Eşik (`%45`) vs. Kalibre Eşik (`%35`) Karşılaştırması
+[scripts/stres_testi.py](scripts/stres_testi.py) içindeki 7 zorlayıcı sorgunun tamamı canlı Colab T4 GPU arka ucunda doğrulanmıştır (**7/7 beklenen karar modu, 0 `web_uyari` hatası**):
 
-| Metrik | Varsayılan Eşik (`%45.0`) | Kalibre Eşik (`%35.0`) |
+| # | Sorgu | Karar Modu | Yerel Skor | Kapsam (`IT` / `Sohbet`) | Yönlendirilen Ekip (+ `ikincil_birim`) | Web Sonucu & İlk Başlık (BİLGE Skoru) | Süre |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **1** | Outlook açılmıyor, sürekli şifre sorup duruyor | `hibrit_web` | `%48.7` | `IT: %76.3` / `Sohbet: %28.9` | İşletim Sistemi / İmaj `+ E-İmza / Sertifika` | `3` — `[SuperUser]` *Outlook needs password* (**%65.9**) | `3043.7 ms` |
+| **2** | kanka pcden ses gelmiyo kulaklik takili ama tik yok | `hibrit_web` | `%42.5` | `IT: %63.5` / `Sohbet: %28.5` | Donanım | `3` — `[SuperUser]` *No Sound from headphone jack* (**%56.9**) | `2818.0 ms` |
+| **3** | internet yok | `hibrit_web` | `%42.7` | `IT: %63.5` / `Sohbet: %41.1` | Ağ Yazıcısı | `3` — `[SuperUser]` *Network No Internet* (**%56.3**) | `3011.3 ms` |
+| **4** | Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum | `kurumsal_kb` | `%57.8` | `IT: %66.6` / `Sohbet: %20.1` | Ağ Yazıcısı `+ E-İmza / Sertifika` | `0` — Kurumsal Kart (`YAZ-005`) | `76.9 ms` |
+| **5** | Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı | `kurumsal_kb` | `%55.0` | `IT: %58.3` / `Sohbet: %28.1` | **İşletim Sistemi / İmaj** `+ Donanım` | `0` — Kurumsal Kart (`OSI-001` BSOD) | `76.6 ms` |
+| **6** | RTX 4060 ekran kartım oyunlarda 95 derece oluyor ne yapayım? | `hibrit_web` | `%42.1` | `IT: %47.1` / `Sohbet: %25.0` | Donanım | `3` — `[SuperUser]` *GPU overheating* (**%54.6**) | `3357.3 ms` |
+| **7** | Bugün hava nasıl olacak, dışarı çıkayım mı? | `kapsam_disi` | `%23.9` | `IT: %26.7` / `Sohbet: %92.4` | `IT Kapsamı Dışı` | `0` — Engellendi | `64.2 ms` |
+
+- **Öne Çıkan Çıkarım:** `BILGEM-AI/Bilge-embedding-1B` modeli, Türkçe günlük dildeki katalog dışı teknik soruları (*"kanka pcden ses gelmiyo kulaklik takili ama tik yok"*, *"RTX 4060 95 derece"*) İngilizce SuperUser teknik başlıklarıyla (`%54.6–%65.9`) çapraz dilli olarak doğru biçimde eşleştirip yeniden sıralamış; gerçek kurumsal arızaları (`#4`, `#5`) `~77 ms` içinde çözmüş ve IT dışı hava durumu sorusunu (`#7`) `%92.4` sohbet sinyaliyle engellemiştir.
+
+---
+
+### B) 14 Senaryoluk Katalog Karşılaştırma Testi (`tests/run_tests.py` — `%45` vs. `%35`)
+
+30 kartlık kurumsal katalog ve 15 geçmiş kayıt üzerinde `tests/run_tests.py` ile yapılan eşik karşılaştırması:
+
+| Metrik | Eşik `%45.0` | Kalibre Eşik `%35.0` |
 | --- | --- | --- |
 | **Genel Otomatik Test Başarısı (`T01`–`T14`)** | **13/14 (`%92.9`)** | **14/14 (`%100.0`)** |
 | **Parafraz + Yazım Hatalı (6 Test) — Klasik Arama (`Ctrl+F`)** | 0/6 (`%0.0`) | 0/6 (`%0.0`) |
@@ -231,30 +254,22 @@ Testler Google Colab **T4 GPU (`cuda`)** ortamında `BILGEM-AI/Bilge-embedding-1
 | **Ortalama `HTTP 200` Gecikme** | `98.5 ms` | `91.1 ms` |
 | **T15 (Manuel Arayüz Hata Testi)** | **GEÇTİ** *(Türkçe hata uyarısı doğrulandı)* | **GEÇTİ** *(Türkçe hata uyarısı doğrulandı)* |
 
-### Eşik Kalibrasyonu ve Mühendislik Değerlendirmesi
-- Varsayılan `%45.0` eşiğinde tek kalan senaryo olan yoğun yazım hatalı **`T08`** testi `%41.4` benzerlik skoru üretmiş, buna karşın kategoriyi doğru biçimde **`CCTV / Kamera`** olarak tahmin etmiş ve konu dışı sorguların tavan skoru olan **`%26.5`** (`T12`) değerinin **14.9 puan** üzerinde kalmıştır.
-- Eşik `%35.0` düzeyine çekildiğinde tüm 14 otomatik senaryo (`%100.0`) başarıyla geçmekte ve konu dışı sorgular (`%26.5` ve `%24.2`) yine tamamen engellenmektedir.
-- Buna karşın gerçek kullanım ortamında teknik terim içeren konu dışı girdilerde yanlış eşleşme riskini düşük tutmak amacıyla sistemin **varsayılan güven eşiği `%45` olarak korunmuş**, arayüzdeki **Güven Eşiği (%)** kaydırıcısı (slider) ile kullanıcının eşiği ihtiyaca göre anlık kalibre edebilmesi sağlanmıştır.
-
-### Detaylı Test Raporları
-- Varsayılan Eşik (`%45.0`) Raporu: [tests/test_sonuclari_esik45.md](tests/test_sonuclari_esik45.md) *(CSV: [tests/test_sonuclari_esik45.csv](tests/test_sonuclari_esik45.csv))*
-- Kalibre Eşik (`%35.0`) Raporu: [tests/test_sonuclari.md](tests/test_sonuclari.md) *(CSV: [tests/test_sonuclari.csv](tests/test_sonuclari.csv))*
-- Manuel Arayüz Testi (`T15`): **GEÇTİ** — Hatalı/ulaşılamayan API adresinde arayüzün Türkçe hata mesajı gösterdiği doğrulandı ([screenshots/t15_hata_testi.png](screenshots/t15_hata_testi.png)).
+- **Detaylı Raporlar:** [tests/test_sonuclari_esik45.md](tests/test_sonuclari_esik45.md) *(CSV: [tests/test_sonuclari_esik45.csv](tests/test_sonuclari_esik45.csv))* • [tests/test_sonuclari.md](tests/test_sonuclari.md) *(CSV: [tests/test_sonuclari.csv](tests/test_sonuclari.csv))* • `T15`: [screenshots/t15_hata_testi.png](screenshots/t15_hata_testi.png).
 
 ---
 
 ## Güvenlik ve Gizlilik
 
-- **Gizli Anahtar Yönetimi:** Hugging Face erişim anahtarı kaynak kodlara veya depoya kesinlikle yazılmaz; yalnızca Google Colab **Secrets** (`HF_TOKEN`) üzerinden çalışma anında okunur. `.gitignore` dosyası `.env`, `*.token` ve `*secret*` dosyalarını dışlar.
+- **Gizli Anahtar Yönetimi:** Hugging Face erişim anahtarı kaynak kodlara veya depoya kesinlikle yazılmaz; yalnızca Google Colab **Secrets** (`HF_TOKEN`) veya çalışma anında resmi etkileşimli `login()` penceresi üzerinden kullanılır. `.gitignore` dosyası `.env`, `*.token` ve `*secret*` dosyalarını dışlar.
 - **Anonim Veri Seti:** `data/ariza_katalogu.json`, `data/gecmis_kayitlar.json` ve `tests/test_senaryolari.json` içindeki tüm kayıtlar tamamen kurgusal ve anonimdir; gerçek kişi adı, kurum bilgisi, IP adresi, şifre veya seri numarası içermez.
-- **İstemci Güvenliği:** Web arayüzü harici CDN/betik yüklemez, `fetch` çağrılarında `credentials` göndermez ve tüm API/kullanıcı metinlerini XSS riskine karşı `textContent` ile işler.
+- **İstemci Güvenliği:** Web arayüzü harici CDN/betik yüklemez, `fetch` çağrılarında `credentials` göndermez ve tüm API/kullanıcı metinlerini XSS riskine karşı `textContent` ile işler; web kaynak linkleri yalnızca `http://` ve `https://` protokolü doğrulanarak yeni sekmede (`noopener noreferrer`) açılır.
 
 ---
 
 ## Yapay Zekâ Desteği ve Dış Kaynaklar Beyanı
 
-- Bu projenin web arayüzü tasarımı, kod iskeleti, otomatik test betiği ve dokümantasyonunun hazırlanmasında **Antigravity** ve **Gemini** yapay zekâ araçlarından destek alınmıştır.
-- Uygulamanın çekirdek anlamsal vektörleştirme ve arıza eşleştirme motoru, **TÜBİTAK BİLGEM** tarafından geliştirilen açık erişimli **`BILGEM-AI/Bilge-embedding-1B`** modeli üzerinde çalışmaktadır.
+- Bu projenin web arayüzü tasarımı, 3 katmanlı hibrit kod iskeleti, otomatik test/stres testi betikleri ve dokümantasyonunun hazırlanmasında **Antigravity** ve **Gemini** yapay zekâ araçlarından destek alınmıştır.
+- Uygulamanın çekirdek anlamsal vektörleştirme ve çapraz dilli yeniden sıralama motoru, **TÜBİTAK BİLGEM** tarafından geliştirilen açık erişimli **`BILGEM-AI/Bilge-embedding-1B`** modeli üzerinde çalışmaktadır.
 
 ---
 
