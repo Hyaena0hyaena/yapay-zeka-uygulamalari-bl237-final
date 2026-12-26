@@ -345,9 +345,30 @@
     setConnectionStatus("loading", "Test ediliyor...");
 
     try {
-      const data = await fetchJsonWithTimeout(`${apiUrl}/`, { method: "GET" });
+      let data = null;
+      try {
+        data = await fetchJsonWithTimeout(`${apiUrl}/durum`, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        });
+      } catch (durumErr) {
+        if (durumErr && durumErr.status === 404) {
+          data = await fetchJsonWithTimeout(`${apiUrl}/`, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+          });
+        } else {
+          throw durumErr;
+        }
+      }
+
       if (data && data.durum === "calisiyor") {
         state.lastServerInfo = data;
+        if (typeof data.varsayilan_esik === "number" && Number.isFinite(data.varsayilan_esik)) {
+          const synced = Math.max(20, Math.min(85, Math.round(data.varsayilan_esik)));
+          dom.confidenceSlider.value = String(synced);
+          dom.confidenceValue.textContent = `%${synced}`;
+        }
         renderServerMeta(data);
       } else {
         setConnectionStatus("error", "Beklenmeyen API Yanıtı");
@@ -568,6 +589,9 @@
         const titleWrap = createEl("div");
         const badgeRow = createEl("div", "solution-badges");
         badgeRow.appendChild(createEl("span", "rank-tag", `Web #${idx + 1}`));
+        if (item.kaynak) {
+          badgeRow.appendChild(createEl("span", "pill pill-muted", item.kaynak));
+        }
         const domain = extractHostname(item.link || "");
         if (domain) {
           badgeRow.appendChild(createEl("span", "web-domain-tag", domain));
