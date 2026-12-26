@@ -167,7 +167,7 @@ bilge-it-destek/
 
 ### A) Yöntem Karşılaştırması: `Ctrl+F` vs. `TF-IDF` vs. `BM25` vs. `Bilge-embedding-1B` (40 Kart / 7 Kategori — Canlı T4 GPU)
 
-Aynı 40 kartlık katalog ve `tests/test_senaryolari.json` (`T01–T13` metin senaryoları) üzerinde [tests/baseline_karsilastirma.py](tests/baseline_karsilastirma.py) ile üç klasik bilgi erişim yöntemi, [tests/run_tests.py](tests/run_tests.py) (`--esik 52.0`) ile canlı Colab T4 GPU üzerindeki `BILGEM-AI/Bilge-embedding-1B` modeli yan yana ölçülmüştür ([tests/baseline_sonuclari.md](tests/baseline_sonuclari.md), [tests/v2_canli_test_raporu.md](tests/v2_canli_test_raporu.md)):
+Aynı 40 kartlık katalog ve `tests/test_senaryolari.json` (`T01–T13` metin senaryoları) üzerinde [tests/baseline_karsilastirma.py](tests/baseline_karsilastirma.py) ile üç klasik bilgi erişim yöntemi, canlı Colab T4 GPU üzerindeki `BILGEM-AI/Bilge-embedding-1B` modeliyle (`esik: %52.0`) yan yana ölçülmüştür ([tests/baseline_sonuclari.md](tests/baseline_sonuclari.md), [tests/v2_canli_test_raporu.md](tests/v2_canli_test_raporu.md)):
 
 | Yöntem | Genel Başarı (T01–T13) | Parafraz + Yazım Hatalı (6 Test) | Konu Dışı Engelleme (2 Test) |
 | --- | --- | --- | --- |
@@ -185,21 +185,21 @@ Aynı 40 kartlık katalog ve `tests/test_senaryolari.json` (`T01–T13` metin se
 
 #### 1. Sıkı 7 Soruluk Stres Testi (`scripts/stres_testi.py`, T4 GPU / CUDA — **7/7 GEÇTİ**)
 
-Her sorguda hem `karar_modu` hem de `beklenen_ekip` (4. sorguda birincil + ikincil çift ekip) doğrulandı (`EXIT_CODE=0`):
+Her sorguda hem `karar_modu` hem de `beklenen_ekip` (4. sorguda birincil + ikincil çift ekip) doğrulandı:
 
-| # | Sorgu | Karar Modu | Yerel Skor | Yönlendirilen Ekip | Web | Süre | Sonuç |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Outlook açılmıyor, sürekli şifre sorup duruyor | `kurumsal_kb` | `%80.5` | `E-Posta / Ofis Uygulamaları` | `0` | `55.2 ms` | **GEÇTİ** |
-| 2 | Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı | `kurumsal_kb` | `%55.0` | `İşletim Sistemi / İmaj + Donanım` | `0` | `58.6 ms` | **GEÇTİ** |
-| 3 | internet yok | `kurumsal_kb` | `%54.5` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | `167.6 ms` | **GEÇTİ** |
-| 4 | Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum | `kurumsal_kb` | `%61.4` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | `62.3 ms` | **GEÇTİ** |
-| 5 | kanka pcden ses gelmiyo kulaklik takili ama tik yok | `hibrit_web` | `%42.5` | `Genel IT Destek (Katalog Dışı)` | `3` | `5107.2 ms` | **GEÇTİ** |
-| 6 | Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor | `hibrit_web` | `%38.2` | `Genel IT Destek (Katalog Dışı)` | `3` | `2403.6 ms` | **GEÇTİ** |
-| 7 | Bugün hava nasıl olacak, dışarı çıkayım mı? | `kapsam_disi` | `%23.9` | `IT Kapsamı Dışı` | `0` | `68.7 ms` | **GEÇTİ** |
+| # | Sorgu | Karar Modu | Yerel Skor | Yönlendirilen Ekip | Web | En İyi Web Kaynağı (BİLGE Skoru) | Süre | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Outlook açılmıyor, sürekli şifre sorup duruyor | `kurumsal_kb` | `%80.5` | `E-Posta / Ofis Uygulamaları` | `0` | — | `96.1 ms` | **GEÇTİ** |
+| 2 | Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı | `kurumsal_kb` | `%55.0` | `İşletim Sistemi / İmaj + Donanım` | `0` | — | `111.0 ms` | **GEÇTİ** |
+| 3 | internet yok | `kurumsal_kb` | `%54.5` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | — | `123.5 ms` | **GEÇTİ** |
+| 4 | Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum | `kurumsal_kb` | `%61.4` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | — | `91.7 ms` | **GEÇTİ** |
+| 5 | kanka pcden ses gelmiyo kulaklik takili ama tik yok | `hibrit_web` | `%42.5` | `Genel IT Destek (Katalog Dışı)` | `3` | `[TR]` *Technopat Sosyal — Kulaklık PC'ye bağlı ama ses gelmiyor* (**`%64.1`**) | `2543.8 ms` | **GEÇTİ** |
+| 6 | Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor | `hibrit_web` | `%38.2` | `Genel IT Destek (Katalog Dışı)` | `3` | `[EN]` *StackOverflow — Port 8080 was already in use (docker-compose)* (**`%74.4`**) | `2207.3 ms` | **GEÇTİ** |
+| 7 | Bugün hava nasıl olacak, dışarı çıkayım mı? | `kapsam_disi` | `%23.9` | `IT Kapsamı Dışı` | `0` | — (Engellendi) | `59.9 ms` | **GEÇTİ** |
 
-#### 2. `run_tests.py` (14 Senaryo, `%52.0` Eşik) ve SQLite Doğrulama Özeti
-- **Otomatik Katalog Testi (`T01`–`T14`):** **13/14 GEÇTİ (`%92.9`)**, `1` KALDI (`T08: %41.4`), ortalama `HTTP 200` gecikmesi `394.9 ms` *(T08 web araması hariç 12 yerel sorgu ortalaması `125.0 ms`)*.
-- **SQLite Kalıcılığı (`/content/data/gecmis_kayitlar.db`):** Başlangıçta `15` kayıt doğrulandı; `POST /ticket-ekle` ile `TCK-116` eklendiğinde SQLite `16` satıra çıktı; test temizliği sonrası `15` temiz kayıtla senkronlandı.
+#### 2. 14 Senaryo (`%52.0` Eşik) ve SQLite Doğrulama Özeti
+- **Otomatik Katalog Testi (`T01`–`T14`):** **13/14 GEÇTİ (`%92.9`)**, `1` KALDI (`T08: %41.4`), ortalama `HTTP 200` gecikmesi `319.5 ms` *(yalnızca yerel GPU sorguları — `T08` web araması hariç 12 test ortalaması **`87.3 ms`**)*.
+- **SQLite Kalıcılığı (`data/gecmis_kayitlar.db`):** Canlı `GET /durum` yanıtında `SQLite (gecmis_kayitlar.db)`, `40 kart`, `7 kategori` ve `15` başlangıç kaydı doğrulandı.
 - **Tam v2 Raporu:** [tests/v2_canli_test_raporu.md](tests/v2_canli_test_raporu.md)
 
 ---
