@@ -620,5 +620,215 @@
       "3. Kurumsal güvenlik duvarında veya VLAN erişim kurallarında kamera ağı ile yetkili izleme istemcisi arasındaki izinleri doğrulayın.",
       "4. Oturum kilidi veya eşzamanlı kullanıcı limiti dolduysa açık kalan eski bağlantıları sonlandırıp yeniden giriş yapın."
     ]
+  },
+  {
+    "id": "AGV-001",
+    "baslik": "Genel İnternet ve Wi-Fi Bağlantı Yok Hatası",
+    "kategori": "Ağ / İnternet / VPN",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Bilgisayarda internet yok, Wi-Fi ağına bağlı görünmesine rağmen internet erişimi yok uyarısı çıkıyor ve hiçbir web sayfası açılmıyor.",
+    "anahtar_kelimeler": [
+      "internet yok",
+      "wi-fi",
+      "ağ erişimi yok",
+      "bağlantı kesildi",
+      "kablosuz ağ",
+      "web açılmıyor"
+    ],
+    "cozum_adimlari": [
+      "1. Bilgisayarda uçak modunun kapalı ve Wi-Fi bağdaştırıcısının etkin olduğunu doğrulayın, kablosuz ağ bağlantısını kesip yeniden bağlanın.",
+      "2. Aynı kattaki başka bir cihazda internet erişimi olup olmadığını kontrol ederek sorunun tekil cihazdan mı yoksa kat erişim noktasından mı kaynaklandığını ayırın.",
+      "3. Ağ ayarlarından bağdaştırıcıyı devre dışı bırakıp yeniden etkinleştirin ve geçici ağ önbelleğini temizleyin.",
+      "4. Sorun tüm katta devam ediyorsa ağ geçidi, erişim noktası veya kurumsal internet hattı kesintisi için ağ ekibine bildirin."
+    ]
+  },
+  {
+    "id": "AGV-002",
+    "baslik": "Kurumsal VPN Bağlantısı Sürekli Kopuyor veya Bağlanmıyor",
+    "kategori": "Ağ / İnternet / VPN",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Kurumsal VPN istemcisi bağlantıyı kuramıyor, kimlik doğrulama aşamasında zaman aşımına düşüyor veya bağlandıktan birkaç dakika sonra sürekli kopuyor.",
+    "anahtar_kelimeler": [
+      "vpn kopuyor",
+      "vpn bağlanmıyor",
+      "uzak erişim",
+      "tünel kesildi",
+      "kimlik doğrulama",
+      "kurumsal ağ"
+    ],
+    "cozum_adimlari": [
+      "1. VPN istemcisini kapatıp yeniden açmadan önce temel internet bağlantısının kararlı çalıştığını doğrulayın.",
+      "2. Kullanıcı adı, kurumsal parola ve iki adımlı doğrulama (MFA) kodunun güncel ve doğru girildiğini kontrol edin.",
+      "3. VPN istemcisinin güncel sürümde olduğunu ve sanal ağ bağdaştırıcısının (TAP/Wintun) Aygıt Yöneticisi'nde hata vermediğini doğrulayın.",
+      "4. Arka planda çalışan ikinci bir VPN, proxy veya güvenlik duvarı kuralı çakışıyorsa kapatıp yeniden bağlantı deneyin."
+    ]
+  },
+  {
+    "id": "AGV-003",
+    "baslik": "IP Adresi Çakışması ve DNS Çözümleme Hatası",
+    "kategori": "Ağ / İnternet / VPN",
+    "aciliyet": "Orta",
+    "belirtiler": "Sistemde IP adresi çakışması veya DNS sunucusu yanıt vermiyor uyarısı çıkıyor, tarayıcıda alan adları çözümlenemiyor ve ağ paylaşımına girilemiyor.",
+    "anahtar_kelimeler": [
+      "ip çakışması",
+      "dns hatası",
+      "dhcp",
+      "alan adı çözümlenemiyor",
+      "ağ adresi",
+      "bağdaştırıcı"
+    ],
+    "cozum_adimlari": [
+      "1. Ağ bağdaştırıcısı TCP/IP ayarlarında elle tanımlı yanlış statik adres varsa otomatik IP (DHCP) ve otomatik DNS moduna alın.",
+      "2. Komut isteminden DHCP adresini serbest bırakıp yenileyin ve yerel DNS önbelleğini temizleyin.",
+      "3. Ağ ayarlarındaki kurumsal DNS sunucu yapılandırmasının güncel şablonla eşleştiğini doğrulayın.",
+      "4. Çakışma devam ediyorsa aynı VLAN içinde sabit adres çakışması olup olmadığını ağ yöneticisiyle kontrol edin."
+    ]
+  },
+  {
+    "id": "AGV-004",
+    "baslik": "Ethernet Kablosu veya Duvar Portu Bağlantı Algılamıyor",
+    "kategori": "Ağ / İnternet / VPN",
+    "aciliyet": "Orta",
+    "belirtiler": "Masaüstü bilgisayara Ethernet kablosu takılı olmasına rağmen kablolu ağ bağlantısı algılanmıyor, ağ portunun ışığı yanmıyor ve yerel ağa erişilemiyor.",
+    "anahtar_kelimeler": [
+      "ethernet",
+      "ağ kablosu",
+      "rj45",
+      "duvar prizi",
+      "switch portu",
+      "kablolu ağ"
+    ],
+    "cozum_adimlari": [
+      "1. Ethernet kablosunun hem bilgisayar arkasındaki RJ45 yuvasına hem de duvar prizine tam oturduğunu ve tırnağının kırık olmadığını kontrol edin.",
+      "2. Kablo arızasını elemek için sağlam olduğu bilinen yedek bir patch kablosu ile bağlantı testi yapın.",
+      "3. Aygıt Yöneticisi'nde ağ kartı sürücüsünün etkin olduğunu ve güç tasarrufu nedeniyle kapatılmadığını doğrulayın.",
+      "4. Port ışığı hiç yanmıyorsa duvar prizinin patch panel ve kat switch üzerindeki bağlantısının aktif olduğunu kontrol edin."
+    ]
+  },
+  {
+    "id": "AGV-005",
+    "baslik": "Aşırı Yavaş İnternet, Yüksek Gecikme ve Paket Kaybı",
+    "kategori": "Ağ / İnternet / VPN",
+    "aciliyet": "Düşük",
+    "belirtiler": "İnternet bağlantısı kopmuyor ancak sayfalar çok geç yükleniyor, dosya indirmeleri yarıda kalıyor ve çevrimiçi uygulamalarda sürekli donma yaşanıyor.",
+    "anahtar_kelimeler": [
+      "yavaş internet",
+      "paket kaybı",
+      "yüksek ping",
+      "gecikme",
+      "bant genişliği",
+      "wi-fi çekmiyor"
+    ],
+    "cozum_adimlari": [
+      "1. Arka planda büyük boyutlu işletim sistemi güncellemesi, bulut eşitleme veya yoğun ağ trafiği yapan bir süreç olup olmadığını Görev Yöneticisi'nden kontrol edin.",
+      "2. Kablosuz bağlantıda sinyal gücü zayıfsa 5 GHz bandına veya mümkünse kablolu Ethernet bağlantısına geçerek hızı karşılaştırın.",
+      "3. Tarayıcı proxy ayarları ve ek güvenlik eklentilerinin trafiği yavaşlatıp yavaşlatmadığını test edin.",
+      "4. Sorun kat genelinde gözleniyorsa switch port hız düşümü (100 Mbps/1 Gbps) ve hat yoğunluğu açısından ağ ekibine kayıt açın."
+    ]
+  },
+  {
+    "id": "EFO-001",
+    "baslik": "Outlook Açılmıyor veya Sürekli Şifre Soruyor",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "aciliyet": "Yüksek",
+    "belirtiler": "Outlook uygulaması açılış ekranında takılı kalıyor ya da kurumsal parola doğru girilmesine rağmen sürekli şifre penceresi tekrar açılıyor ve mailler senkronize olmuyor.",
+    "anahtar_kelimeler": [
+      "outlook",
+      "sürekli şifre soruyor",
+      "e-posta açılmıyor",
+      "parola ekranı",
+      "posta profili",
+      "kimlik bilgisi"
+    ],
+    "cozum_adimlari": [
+      "1. Kurumsal hesabın web posta (OWA) üzerinden şifreyle sorunsuz açıldığını doğrulayarak hesap kilidi veya parola süresinin dolmadığını teyit edin.",
+      "2. Windows Kimlik Bilgisi Yöneticisi'nde kayıtlı eski Outlook/Office oturum kayıtlarını temizleyip uygulamayı yeniden başlatın.",
+      "3. Outlook'u güvenli modda açarak profil veya eklenti çakışmasını kontrol edin; gerekirse yeni bir posta profili oluşturun.",
+      "4. Büyük boyutlu veya bozulmuş OST veri dosyası varsa yeniden senkronizasyon için posta önbelleğini sıfırlayın."
+    ]
+  },
+  {
+    "id": "EFO-002",
+    "baslik": "E-Posta Gönderilemiyor veya Posta Kutusu Kotası Dolu",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "aciliyet": "Orta",
+    "belirtiler": "Yeni yazılan e-postalar giden kutusunda takılı kalıyor, alıcıya ulaşmadan geri dönüyor veya posta kutusu doldu uyarısı nedeniyle yeni ileti alınamıyor.",
+    "anahtar_kelimeler": [
+      "e-posta gönderilemiyor",
+      "kota dolu",
+      "giden kutusu",
+      "mail gitmiyor",
+      "ek boyutu",
+      "posta kutusu"
+    ],
+    "cozum_adimlari": [
+      "1. Posta kutusu doluluk oranını kontrol edin; Silinmiş Öğeler ve Gereksiz E-Posta klasörlerini boşaltarak yer açın.",
+      "2. Gönderilmeye çalışılan iletideki dosya ekinin kurumsal boyut sınırını aşıp aşmadığını kontrol edin, büyük dosyalar için paylaşım bağlantısı kullanın.",
+      "3. Giden kutusunda takılı kalan hatalı iletiyi taslaklara taşıyıp Outlook'un çevrimdışı çalış modunda olmadığını doğrulayın.",
+      "4. Geri dönen hata (NDR) mesajında alıcı adresi veya sunucu reddi varsa adres yazımını ve gönderim kısıtlarını kontrol edin."
+    ]
+  },
+  {
+    "id": "EFO-003",
+    "baslik": "Word ve Excel Dosyaları Açılırken Donuyor veya Yanıt Vermiyor",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "aciliyet": "Orta",
+    "belirtiler": "Word belgeleri veya Excel tabloları açılırken uygulama kilitleniyor, ekran beyazlayıp yanıt vermiyor uyarısı çıkıyor ya da kaydetme sırasında kapanıyor.",
+    "anahtar_kelimeler": [
+      "word donuyor",
+      "excel yanıt vermiyor",
+      "ofis uygulaması",
+      "belge açılmıyor",
+      "eklenti çakışması",
+      "makro"
+    ],
+    "cozum_adimlari": [
+      "1. Sorunun tek bir dosyadan mı yoksa tüm belgelerden mi kaynaklandığını görmek için boş bir Word/Excel belgesi açarak test edin.",
+      "2. Uygulamayı güvenli modda (/safe) başlatıp üçüncü parti COM eklentilerini geçici olarak devre dışı bırakın.",
+      "3. Program Ekle/Kaldır üzerinden Office paketi için Hızlı Onarım (Quick Repair) işlemini çalıştırın.",
+      "4. Ağ paylaşımından açılan büyük makrolu dosyalarda korunan görünüm ve geçici dosya kilidini kontrol edin."
+    ]
+  },
+  {
+    "id": "EFO-004",
+    "baslik": "Teams ve Zoom Toplantılarında Mikrofon ve İzin Sorunu",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "aciliyet": "Orta",
+    "belirtiler": "Çevrimiçi Teams veya Zoom toplantısına katılındığında karşı tarafa mikrofon sesi gitmiyor, toplantı penceresinde mikrofon erişimi engellendi uyarısı görünüyor.",
+    "anahtar_kelimeler": [
+      "teams",
+      "zoom",
+      "toplantı",
+      "mikrofon izni",
+      "çevrimiçi görüşme",
+      "uygulama gizlilik"
+    ],
+    "cozum_adimlari": [
+      "1. Teams veya Zoom uygulama ayarları içindeki Cihazlar bölümünden aktif giriş cihazının doğru seçildiğini ve sessize alınmadığını kontrol edin.",
+      "2. İşletim sistemi Gizlilik ayarlarında masaüstü uygulamalarının mikrofon erişim izninin açık olduğunu doğrulayın.",
+      "3. Aynı anda başka bir konferans yazılımı veya tarayıcı sekmesi mikrofonu kilitliyorsa kapatıp toplantıya yeniden katılın.",
+      "4. Uygulama önbelleğini temizleyip güncel toplantı istemcisiyle deneme çağrısı (test call) yapın."
+    ]
+  },
+  {
+    "id": "EFO-005",
+    "baslik": "Office ve PDF Uygulaması Lisans veya Aktivasyon Hatası",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "aciliyet": "Düşük",
+    "belirtiler": "Office programları açıldığında lisanssız ürün veya etkinleştirme gerekiyor uyarısı veriyor, belgeler salt okunur açılıyor ya da PDF dosyaları varsayılan uygulamada açılmıyor.",
+    "anahtar_kelimeler": [
+      "office lisans",
+      "aktivasyon hatası",
+      "salt okunur",
+      "etkinleştirme",
+      "pdf açılmıyor",
+      "varsayılan uygulama"
+    ],
+    "cozum_adimlari": [
+      "1. Office uygulaması içinde Hesap bölümünden kurumsal oturumun aktif olduğunu doğrulayın; gerekiyorsa oturumu kapatıp yeniden açın.",
+      "2. Kurumsal lisans sunucusu (KMS/bulut abonelik) doğrulaması için cihazın kurumsal ağa veya VPN'e bağlı olduğundan emin olun.",
+      "3. PDF dosyaları açılmıyorsa varsayılan dosya ilişkilendirmesini onaylı PDF okuyucu uygulamasına sıfırlayın.",
+      "4. Lisans süresi veya cihaz ataması eksik görünüyorsa BT yazılım envanterinden lisans yenileme talebi oluşturun."
+    ]
   }
 ]
