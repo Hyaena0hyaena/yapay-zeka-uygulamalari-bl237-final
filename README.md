@@ -97,6 +97,7 @@ bilge-it-destek/
 │   ├── test_senaryolari.json       # 14 otomatik test senaryosu (T01..T14)
 │   ├── baseline_karsilastirma.py   # Sıfır bağımlılıklı Ctrl+F vs. TF-IDF vs. BM25 karşılaştırma betiği
 │   ├── baseline_sonuclari.md       # 40 kartlık katalogda klasik NLP taban çizgisi raporu
+│   ├── v2_canli_test_raporu.md     # v2 (40 kart, 7 kategori, %52) canlı T4 GPU doğrulama raporu
 │   ├── run_tests.py                # Otomatik API test ve baseline karşılaştırma koşucusu (varsayılan %52)
 │   ├── test_sonuclari_esik45.csv   # v1 Arşiv (30 kart, %45 eşik) ham sonuçlar
 │   ├── test_sonuclari_esik45.md    # v1 Arşiv (30 kart, %45 eşik) Markdown raporu
@@ -164,25 +165,42 @@ bilge-it-destek/
 
 ## Test ve Değerlendirme Sonuçları
 
-### A) Klasik NLP Taban Çizgisi (Baseline) Karşılaştırması (40 Kart / 7 Kategori — Gerçek Hesaplanmış Sonuçlar)
+### A) Yöntem Karşılaştırması: `Ctrl+F` vs. `TF-IDF` vs. `BM25` vs. `Bilge-embedding-1B` (40 Kart / 7 Kategori — Canlı T4 GPU)
 
-Sadece düz kelime eşleşmesi (`Ctrl+F`) ile kıyaslamak yerine, aynı 40 kartlık katalog ve `tests/test_senaryolari.json` (`T01–T13` metin senaryoları) üzerinde üç klasik bilgi erişim yöntemi [tests/baseline_karsilastirma.py](tests/baseline_karsilastirma.py) ile ölçülmüştür. Detaylı senaryo tablosu [tests/baseline_sonuclari.md](tests/baseline_sonuclari.md) dosyasındadır:
+Aynı 40 kartlık katalog ve `tests/test_senaryolari.json` (`T01–T13` metin senaryoları) üzerinde [tests/baseline_karsilastirma.py](tests/baseline_karsilastirma.py) ile üç klasik bilgi erişim yöntemi, [tests/run_tests.py](tests/run_tests.py) (`--esik 52.0`) ile canlı Colab T4 GPU üzerindeki `BILGEM-AI/Bilge-embedding-1B` modeli yan yana ölçülmüştür ([tests/baseline_sonuclari.md](tests/baseline_sonuclari.md), [tests/v2_canli_test_raporu.md](tests/v2_canli_test_raporu.md)):
 
-| Yöntem | Genel Başarı (T01–T13) | IT Görevleri (11 Test) | Parafraz + Yazım Hatalı (6 Test) | Konu Dışı Engelleme (2 Test) |
-| --- | --- | --- | --- | --- |
-| **Ctrl+F (Birebir Alt Dize)** | 6/13 (`%46.2`) | 4/11 (`%36.4`) | 0/6 (`%0.0`) | 2/2 (`%100.0`) |
-| **TF-IDF (Kelime + Karakter 3–5 gram, eşik `%18.0`)** | 12/13 (`%92.3`) | 10/11 (`%90.9`) | 5/6 (`%83.3`) | 2/2 (`%100.0`) |
-| **BM25 (BM25Okapi `k1=1.5, b=0.75`, eşik `5.50`)** | 11/13 (`%84.6`) | 9/11 (`%81.8`) | 4/6 (`%66.7`) | 2/2 (`%100.0`) |
+| Yöntem | Genel Başarı (T01–T13) | Parafraz + Yazım Hatalı (6 Test) | Konu Dışı Engelleme (2 Test) |
+| --- | --- | --- | --- |
+| **Ctrl+F (Birebir Alt Dize)** | 6/13 (`%46.2`) | 0/6 (`%0.0`) | 2/2 (`%100.0`) |
+| **TF-IDF (Kelime + Karakter 3–5 gram, eşik `%18.0`)** | 12/13 (`%92.3`) | 5/6 (`%83.3`) | 2/2 (`%100.0`) |
+| **BM25 (BM25Okapi `k1=1.5, b=0.75`, eşik `5.50`)** | 11/13 (`%84.6`) | 4/6 (`%66.7`) | 2/2 (`%100.0`) |
+| **BILGEM-AI/Bilge-embedding-1B (`%52.0`, T4 GPU)** | **12/13 (`%92.3`)** | **5/6 (`%83.3`)** | **2/2 (`%100.0`)** |
 
 - **Önemli Bulgular:**
-  - **TF-IDF (Kelime + Char 3–5 gram)** yazım hatalarını karakter n-gramları sayesinde yakalar (`T08: %21.5`, `T09: %25.5`), ancak ortak kelime içermeyen günlük dil parafrazında (`T06`, `%10.8`, yanlış kart `CCTV-002`) başarısız olur ve konu dışı tavanı (`%15.6`) ile en düşük IT eşleşmesi (`%18.2`) arasında yalnızca `2.6` puanlık dar bir marj bırakır.
-  - **BM25Okapi** temiz ve parafraz sorgularda güçlüdür ancak yazım hatalarında (`T08: 3.15`, `T09: 4.12`) konu dışı sorguların (`4.80`) altına düşerek `0/2` başarısız olur.
-  - Klasik yöntemlerin hiçbiri çapraz dilli (Türkçe sorgu → İngilizce teknik kaynak) web yeniden sıralaması yapamaz.
+  - **TF-IDF (Kelime + Char 3–5 gram)** karakter n-gramları sayesinde yazım hatalarını (`T08: %21.5`, `T09: %25.5`) yakalar, ancak ortak kelime içermeyen günlük dil parafrazında (`T06`, `%10.8`, yanlış kart `CCTV-002`) başarısız olur ve konu dışı tavanı (`%15.6`) ile en düşük IT eşleşmesi (`%18.2`) arasında yalnızca `2.6` puanlık dar bir marj bırakır.
+  - **BM25Okapi** temiz ve parafraz sorgularda iyidir ancak yazım hatalarında (`T08: 3.15`, `T09: 4.12`) konu dışı sorguların (`4.80`) altına düşerek `0/2` başarısız olur.
+  - **`BILGEM-AI/Bilge-embedding-1B` (`%52.0`):** `T01`–`T14` genelinde **13/14 (`%92.9`)**, Parafraz grubunda **4/4 (`%100.0`, TF-IDF'in kaldığı `T06` dahil `%59.8`)**, Konu Dışı engellemede **2/2 (`%100.0`, `T12: %26.5`, `T13: %24.2`)** ve boş girdi doğrulamasında (`T14`) `HTTP 400` ile geçti. Yalnızca ağır yazım bozukluklu `T08` (`%41.4`) kurumsal eşik altında kalarak güvenli biçimde `hibrit_web` + `Genel IT Destek (Katalog Dışı)` akışına düştü. Ayrıca klasik yöntemlerin hiçbiri çapraz dilli (Türkçe sorgu → İngilizce teknik kaynak) web yeniden sıralaması yapamaz.
 
-### B) v2 Canlı T4 GPU Doğrulaması (40 Kart, 7 Kategori, `%52` Eşik, SQLite, Sıkı Ekip Kontrolü)
+### B) v2 Canlı T4 GPU Doğrulaması (40 Kart, 7 Kategori, `%52.0` Eşik, SQLite, Sıkı Ekip Kontrolü)
 
-> **Durum:** **Canlı T4 GPU doğrulaması bekleniyor.**  
-> 7 kategorili 40 kartlık katalog, SQLite kalıcılığı, dürüst `Genel IT Destek (Katalog Dışı)` yönlendirmesi ve güncellenen 7 soruluk [scripts/stres_testi.py](scripts/stres_testi.py) ile [tests/run_tests.py](tests/run_tests.py) (`--esik 52.0`) sonuçları bir sonraki canlı Colab T4 oturumunda ölçülüp bu bölüme eklenecektir.
+#### 1. Sıkı 7 Soruluk Stres Testi (`scripts/stres_testi.py`, T4 GPU / CUDA — **7/7 GEÇTİ**)
+
+Her sorguda hem `karar_modu` hem de `beklenen_ekip` (4. sorguda birincil + ikincil çift ekip) doğrulandı (`EXIT_CODE=0`):
+
+| # | Sorgu | Karar Modu | Yerel Skor | Yönlendirilen Ekip | Web | Süre | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Outlook açılmıyor, sürekli şifre sorup duruyor | `kurumsal_kb` | `%80.5` | `E-Posta / Ofis Uygulamaları` | `0` | `55.2 ms` | **GEÇTİ** |
+| 2 | Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı | `kurumsal_kb` | `%55.0` | `İşletim Sistemi / İmaj + Donanım` | `0` | `58.6 ms` | **GEÇTİ** |
+| 3 | internet yok | `kurumsal_kb` | `%54.5` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | `167.6 ms` | **GEÇTİ** |
+| 4 | Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum | `kurumsal_kb` | `%61.4` | `Ağ / İnternet / VPN + Ağ Yazıcısı` | `0` | `62.3 ms` | **GEÇTİ** |
+| 5 | kanka pcden ses gelmiyo kulaklik takili ama tik yok | `hibrit_web` | `%42.5` | `Genel IT Destek (Katalog Dışı)` | `3` | `5107.2 ms` | **GEÇTİ** |
+| 6 | Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor | `hibrit_web` | `%38.2` | `Genel IT Destek (Katalog Dışı)` | `3` | `2403.6 ms` | **GEÇTİ** |
+| 7 | Bugün hava nasıl olacak, dışarı çıkayım mı? | `kapsam_disi` | `%23.9` | `IT Kapsamı Dışı` | `0` | `68.7 ms` | **GEÇTİ** |
+
+#### 2. `run_tests.py` (14 Senaryo, `%52.0` Eşik) ve SQLite Doğrulama Özeti
+- **Otomatik Katalog Testi (`T01`–`T14`):** **13/14 GEÇTİ (`%92.9`)**, `1` KALDI (`T08: %41.4`), ortalama `HTTP 200` gecikmesi `394.9 ms` *(T08 web araması hariç 12 yerel sorgu ortalaması `125.0 ms`)*.
+- **SQLite Kalıcılığı (`/content/data/gecmis_kayitlar.db`):** Başlangıçta `15` kayıt doğrulandı; `POST /ticket-ekle` ile `TCK-116` eklendiğinde SQLite `16` satıra çıktı; test temizliği sonrası `15` temiz kayıtla senkronlandı.
+- **Tam v2 Raporu:** [tests/v2_canli_test_raporu.md](tests/v2_canli_test_raporu.md)
 
 ---
 
