@@ -3,7 +3,7 @@
 
 **Çukurova Üniversitesi — Kozan Meslek Yüksekokulu**  
 **Ders:** BL237 Yapay Zeka Uygulamaları (Final Projesi)  
-**Öğrenci:** Hayri Altan Altay  
+ 
 
 **BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici**, kurum içi IT yardım masasına günlük dille veya yazım hatalarıyla iletilen arıza bildirimlerini **TÜBİTAK BİLGEM** tarafından geliştirilen Türkçe anlamsal temsil modeli (`BILGEM-AI/Bilge-embedding-1B`) kullanarak teknik çözüm kataloğu ve geçmiş destek kayıtlarıyla eşleştiren uçtan uca bir web uygulamasıdır.
 
