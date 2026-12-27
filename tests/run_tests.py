@@ -251,6 +251,75 @@ def _yukle_klasik_baseline() -> dict | None:
         return None
 
 
+def run_sqlite_persistence_test(base_url: str, timeout: int = 30) -> dict:
+    """POST /ticket-ekle + GET /ticketlar ile SQLite kalıcılık ve sıralama doğrulaması yapar."""
+    ozgun_aciklama = f"Otomatik SQLite kalıcılık doğrulama testi ({int(time.time())})"
+    ekle_govde = {
+        "aciklama": ozgun_aciklama,
+        "kategori": "Ağ / İnternet / VPN",
+        "cozum_id": "AGV-001",
+        "durum": "Çözüldü",
+    }
+    ekle_code, ekle_veri, ekle_err, ekle_ms = http_json_request(
+        f"{base_url}/ticket-ekle", method="POST", payload=ekle_govde, timeout=timeout
+    )
+    if ekle_code != 200 or not isinstance(ekle_veri, dict) or ekle_veri.get("durum") != "eklendi":
+        return {
+            "basarili": False,
+            "ticket_id": "-",
+            "toplam": "-",
+            "gecikme_ms": ekle_ms,
+            "detay": f"POST /ticket-ekle başarısız (HTTP {ekle_code}: {ekle_err})",
+        }
+
+    yeni_id = str(ekle_veri.get("ticket_id") or "")
+    liste_code, liste_veri, liste_err, liste_ms = http_json_request(
+        f"{base_url}/ticketlar", method="GET", timeout=timeout
+    )
+    toplam_ms = round(ekle_ms + liste_ms, 1)
+    if liste_code != 200 or not isinstance(liste_veri, dict):
+        return {
+            "basarili": False,
+            "ticket_id": yeni_id,
+            "toplam": "-",
+            "gecikme_ms": toplam_ms,
+            "detay": f"GET /ticketlar başarısız (HTTP {liste_code}: {liste_err})",
+        }
+
+    kayitlar = liste_veri.get("kayitlar")
+    if not isinstance(kayitlar, list) or not kayitlar:
+        return {
+            "basarili": False,
+            "ticket_id": yeni_id,
+            "toplam": 0,
+            "gecikme_ms": toplam_ms,
+            "detay": "GET /ticketlar boş kayıt listesi döndürdü",
+        }
+
+    ilk = kayitlar[0]
+    eslesti = (
+        ilk.get("ticket_id") == yeni_id
+        and ilk.get("aciklama") == ozgun_aciklama
+        and ilk.get("kategori") == ekle_govde["kategori"]
+    )
+    if not eslesti:
+        return {
+            "basarili": False,
+            "ticket_id": yeni_id,
+            "toplam": len(kayitlar),
+            "gecikme_ms": toplam_ms,
+            "detay": f"Eklenen kayıt ({yeni_id}) GET /ticketlar ilk sırasında bulunamadı (ilk={ilk.get('ticket_id')})",
+        }
+
+    return {
+        "basarili": True,
+        "ticket_id": yeni_id,
+        "toplam": len(kayitlar),
+        "gecikme_ms": toplam_ms,
+        "detay": f"{yeni_id} eklendi ve GET /ticketlar ilk sırasında doğrulandı ({liste_veri.get('depolama', 'SQLite')})",
+    }
+
+
 def write_markdown_report(
     rows: list[dict],
     base_url: str,
@@ -259,6 +328,7 @@ def write_markdown_report(
     tekrar_esigi: float,
     summary: dict,
     baseline_ozet: dict | None = None,
+    sqlite_test: dict | None = None,
 ) -> None:
     lines = [
         "# BİLGE Akıllı IT Teknik Destek — Otomatik API Test Sonuçları",
@@ -318,12 +388,24 @@ def write_markdown_report(
         cells = [escape_md(row[col]) for col in CSV_COLUMNS]
         lines.append("| " + " | ".join(cells) + " |")
 
+    if sqlite_test is not None:
+        durum_str = "GEÇTİ" if sqlite_test["basarili"] else "KALDI"
+        lines.extend(
+            [
+                "",
+                "## SQLite Kalıcılık Testi (`POST /ticket-ekle` + `GET /ticketlar`)",
+                "",
+                f"- **Sonuç:** `{durum_str}` | **Eklenen Kayıt:** `{sqlite_test['ticket_id']}` | **Toplam Kayıt:** `{sqlite_test['toplam']}` | **Süre:** `{sqlite_test['gecikme_ms']} ms`",
+                f"- **Detay:** {sqlite_test['detay']}",
+            ]
+        )
+
     lines.extend(
         [
             "",
             "---",
             "",
-            "> **T15 (Manuel Arayüz Testi):** Sunucu kapalıyken veya yanlış URL girildiğinde arayüz Türkçe hata mesajı verir.",
+            "> **M01 (Manuel Arayüz Testi):** Sunucu kapalıyken veya yanlış URL girildiğinde arayüz Türkçe hata mesajı verir.",
             "",
         ]
     )
@@ -350,14 +432,18 @@ def main() -> None:
     print(f"Hedef URL: {base_url} | Eşik: %{args.esik} | Tekrar Eşiği: %{args.tekrar_esigi}")
     print("=" * 78)
 
-    # 1) Sağlık kontrolü: GET /
+    # 1) Sağlık kontrolü: GET /durum (404 ise GET / yedeği)
     health_code, health_data, health_err, health_ms = http_json_request(
-        f"{base_url}/", method="GET", timeout=args.timeout
+        f"{base_url}/durum", method="GET", timeout=args.timeout
     )
+    if health_code == 404:
+        health_code, health_data, health_err, health_ms = http_json_request(
+            f"{base_url}/", method="GET", timeout=args.timeout
+        )
     if health_code != 200 or not isinstance(health_data, dict) or health_data.get("durum") != "calisiyor":
         detay = health_err or f"HTTP {health_code}"
         print(
-            f"HATA: API sağlık kontrolü (GET {base_url}/) başarısız oldu: {detay}\n"
+            f"HATA: API sağlık kontrolü (GET {base_url}/durum) başarısız oldu: {detay}\n"
             "Lütfen Google Colab sunucusunun çalıştığını ve URL adresinin doğru olduğunu kontrol edin."
         )
         sys.exit(1)
@@ -450,6 +536,15 @@ def main() -> None:
         "bilge_orani": bilge_orani,
     }
 
+    # 3.5) SQLite kalıcılık testi: POST /ticket-ekle + GET /ticketlar
+    sqlite_test = run_sqlite_persistence_test(base_url, timeout=args.timeout)
+    sqlite_durum = "GEÇTİ" if sqlite_test["basarili"] else "KALDI"
+    print(
+        f"[{sqlite_durum}] SQLITE | POST /ticket-ekle + GET /ticketlar | "
+        f"ID: {sqlite_test['ticket_id']} | Toplam: {sqlite_test['toplam']} | "
+        f"{sqlite_test['gecikme_ms']} ms | {sqlite_test['detay']}"
+    )
+
     # 4) CSV ve Markdown raporlarını yaz
     baseline_ozet = _yukle_klasik_baseline()
     write_csv_report(results)
@@ -461,10 +556,11 @@ def main() -> None:
         args.tekrar_esigi,
         summary,
         baseline_ozet=baseline_ozet,
+        sqlite_test=sqlite_test,
     )
 
     print("-" * 78)
-    print(f"ÖZET: {gecen}/{toplam} test GEÇTİ (%{basari_orani}), {kalan} test KALDI.")
+    print(f"ÖZET: {gecen}/{toplam} senaryo GEÇTİ (%{basari_orani}), {kalan} senaryo KALDI | SQLite Testi: {sqlite_durum}")
     print(f"Ortalama Gecikme (HTTP 200): {ortalama_gecikme_ms} ms")
     print(
         f"Parafraz + Yazım Hatalı ({zorlu_toplam} test) -> "
@@ -474,7 +570,7 @@ def main() -> None:
     print(f"CSV Raporu     : {CSV_OUTPUT_PATH}")
     print(f"Markdown Raporu: {MD_OUTPUT_PATH}")
     print(
-        "Hatırlatma     : T15 (Manuel Arayüz Testi) — Sunucu kapalıyken veya yanlış URL "
+        "Hatırlatma     : M01 (Manuel Arayüz Testi) — Sunucu kapalıyken veya yanlış URL "
         "girildiğinde arayüz Türkçe hata mesajı verir."
     )
     print("=" * 78)

@@ -138,5 +138,25 @@
     "beklenen_kategori": null,
     "beklenen_tekrar": null,
     "not": "Sadece boşluk içeren girdide HTTP 400 doğrulama hatası dönmesi testi."
+  },
+  {
+    "id": "T15",
+    "grup": "Doğrudan / Temiz",
+    "aciklama": "Evden çalışırken kurumsal VPN bağlantısı kurulduktan birkaç dakika sonra sürekli kopuyor ve uzak ağ kaynaklarına erişemiyorum.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "Ağ / İnternet / VPN",
+    "beklenen_tekrar": null,
+    "not": "AGV-002 (Kurumsal VPN bağlantısı kopması) — Ağ / İnternet / VPN kategorisi doğrulama testi."
+  },
+  {
+    "id": "T16",
+    "grup": "Doğrudan / Temiz",
+    "aciklama": "Outlook uygulaması açılmıyor ve doğru kurumsal şifreyi girmeme rağmen sürekli parola penceresi tekrar açılıyor.",
+    "beklenen_http": 200,
+    "beklenen_karar": "eslesme_bulundu",
+    "beklenen_kategori": "E-Posta / Ofis Uygulamaları",
+    "beklenen_tekrar": null,
+    "not": "EFO-001 (Outlook açılmıyor / sürekli şifre soruyor) — E-Posta / Ofis Uygulamaları kategorisi doğrulama testi."
   }
 ]
