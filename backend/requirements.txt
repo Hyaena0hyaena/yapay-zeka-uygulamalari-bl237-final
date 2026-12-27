@@ -1,12 +1,12 @@
 # BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici - Backend Bağımlılıkları
 # Not: Google Colab ortamında PyTorch (torch) ve CUDA ön kurulu gelir;
-# bu dosya yerel/bağımsız kurulumlar için tüm temel bağımlılıkları listeler.
+# bu dosya yerel/bağımsız kurulumlar için tüm temel bağımlılıkları alt sürüm sınırlarıyla listeler.
 
-torch
-sentence-transformers
-fastapi
-uvicorn
-pydantic
-numpy
-huggingface_hub
-ddgs
+torch>=2.1.0
+sentence-transformers>=3.0.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
+pydantic>=2.6.0
+numpy>=1.26.0
+huggingface_hub>=0.23.0
+ddgs>=7.0.0
