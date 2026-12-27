@@ -118,5 +118,37 @@
     "kategori": "CCTV / Kamera",
     "cozum_id": "CCTV-001",
     "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-116",
+    "tarih": "2026-12-24",
+    "aciklama": "Üçüncü kattaki ofislerde kablosuz ağa bağlı görünüyoruz ama internet erişimi yok uyarısı çıkıyor ve hiçbir web sayfası açılmıyor.",
+    "kategori": "Ağ / İnternet / VPN",
+    "cozum_id": "AGV-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-117",
+    "tarih": "2026-12-25",
+    "aciklama": "Uzaktan erişim için kurumsal VPN istemcisini açtığımda doğrulama sonrası birkaç dakikada bir tünel kendiliğinden kopuyor.",
+    "kategori": "Ağ / İnternet / VPN",
+    "cozum_id": "AGV-002",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-118",
+    "tarih": "2026-12-25",
+    "aciklama": "Sabah Outlook uygulamasını açtığımdan beri doğru şifremi girmeme rağmen parola penceresi durmadan tekrar ekrana geliyor, mailler güncellenmiyor.",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "cozum_id": "EFO-001",
+    "durum": "Çözüldü"
+  },
+  {
+    "ticket_id": "TCK-119",
+    "tarih": "2026-12-26",
+    "aciklama": "Yeni yazdığım kurumsal e-postalar giden kutusunda takılı kalıyor, posta kutusu kotası dolu uyarısı yüzünden mail gönderemiyorum.",
+    "kategori": "E-Posta / Ofis Uygulamaları",
+    "cozum_id": "EFO-002",
+    "durum": "Çözüldü"
   }
 ]
