@@ -3,235 +3,309 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BİLGE Akıllı IT Yardım Masası</title>
+  <title>BİLGE IT Destek — Akıllı Arıza Eşleştirici</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 1. Üst Bağlantı Çubuğu -->
+  <div class="app-wrap">
+    <!-- Tek Satır Üst Bar -->
     <header class="topbar">
-      <div class="topbar-brand">
-        <div class="brand-logo" aria-hidden="true">B</div>
-        <div class="brand-text">
-          <h1>BİLGE Akıllı IT Yardım Masası</h1>
-          <p>Anlamsal Arıza Eşleştirici ve Tekrarlayan Kayıt Analizi</p>
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-title">
+            <span class="brand-coral">BİLGE</span>
+            <span class="brand-slate">IT Destek</span>
+          </span>
         </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Ana Görünümler">
+          <button
+            type="button"
+            id="tabBtnAnaliz"
+            class="nav-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="viewAnaliz"
+            data-view="analiz"
+          >Arıza Analizi</button>
+          <button
+            type="button"
+            id="tabBtnKayitlar"
+            class="nav-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="viewKayitlar"
+            data-view="kayitlar"
+          >Kayıtlar &amp; Katalog</button>
+        </nav>
+
+        <button
+          type="button"
+          id="statusPillBtn"
+          class="status-pill is-idle"
+          title="API sunucu bağlantısını yapılandır veya yenile"
+          aria-expanded="false"
+          aria-controls="apiConfigBar"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusPillText">Bağlantı bekleniyor</span>
+        </button>
       </div>
 
-      <div class="topbar-connection">
-        <div class="api-input-group">
-          <label for="apiUrlInput" class="sr-only">Colab API Adresi</label>
+      <!-- Kompakt API Bağlantı Çubuğu (file:// açılışta veya durum rozetine tıklandığında açılır) -->
+      <div id="apiConfigBar" class="api-config-bar hidden">
+        <div class="api-config-inner">
+          <label for="apiUrlInput" class="api-config-label">API Adresi</label>
           <input
             type="url"
             id="apiUrlInput"
-            class="input-control api-url-input"
-            placeholder="Colab API Adresi (ör. https://ornek.trycloudflare.com)"
+            class="field-input api-url-input"
+            placeholder="https://ornek.trycloudflare.com"
             autocomplete="off"
             spellcheck="false"
           >
-          <button type="button" id="testConnectionBtn" class="btn btn-secondary">
-            <span class="btn-label">Bağlantıyı Test Et</span>
-          </button>
-        </div>
-
-        <div class="connection-status-row" aria-live="polite">
-          <span id="connectionBadge" class="status-badge status-idle">Bağlantı Test Edilmedi</span>
-          <div id="connectionMeta" class="connection-meta hidden"></div>
+          <button type="button" id="testConnectionBtn" class="btn btn-secondary btn-sm">Bağlan / Test Et</button>
+          <button type="button" id="closeApiBarBtn" class="btn btn-ghost btn-sm" aria-label="Bağlantı çubuğunu gizle">Gizle</button>
         </div>
       </div>
     </header>
 
-    <!-- Genel Hata / Bilgilendirme Banner Alanı -->
-    <div id="globalAlert" class="alert-banner alert-error hidden" role="alert" aria-live="assertive">
-      <div class="alert-body">
-        <strong id="globalAlertTitle">Hata</strong>
-        <p id="globalAlertMessage"></p>
+    <!-- Genel Uyarı / Bildirim Şeridi -->
+    <div id="globalAlert" class="alert-strip hidden" role="alert" aria-live="assertive">
+      <div class="alert-content">
+        <strong id="globalAlertTitle">Uyarı</strong>
+        <span id="globalAlertMessage"></span>
       </div>
       <button type="button" id="closeGlobalAlertBtn" class="alert-close" aria-label="Uyarıyı kapat">&times;</button>
     </div>
 
-    <!-- Ana İki Sütunlu Çalışma Alanı -->
-    <main class="workspace-grid">
-      <!-- 2. Sol Panel: Arıza Girişi ve Ayarlar -->
-      <section class="panel input-panel" aria-labelledby="inputPanelHeading">
-        <div class="panel-header">
-          <div>
-            <h2 id="inputPanelHeading">Arıza Girişi ve Parametreler</h2>
-            <p class="panel-subtitle">Kullanıcının arıza bildirimini günlük dille girin veya hazır senaryo seçin.</p>
-          </div>
-          <span id="charCount" class="pill pill-muted">0 karakter</span>
-        </div>
-
-        <div class="form-group">
-          <label for="issueTextarea" class="field-label">Arıza Açıklaması</label>
-          <textarea
-            id="issueTextarea"
-            class="textarea-control"
-            rows="6"
-            placeholder="Örn: Kat koridorundaki ağ yazıcısı açık ama bilgisayarlarda çevrimdışı görünüyor, çıktı alamıyoruz..."
-          ></textarea>
-          <div class="field-hint">Kısayol: Hızlı analiz için <strong>Ctrl + Enter</strong> tuşlarını kullanabilirsiniz.</div>
-        </div>
-
-        <div class="scenarios-section">
-          <div class="section-mini-title">Hazır Test Senaryoları (Tek Tıkla Doldur)</div>
-          <div class="scenario-buttons" id="scenarioButtons">
-            <button type="button" class="btn-chip" data-scenario="dogrudan">
-              <span class="chip-dot dot-sky"></span>Doğrudan Eşleşme
-            </button>
-            <button type="button" class="btn-chip" data-scenario="parafraz">
-              <span class="chip-dot dot-indigo"></span>Günlük Dil / Parafraz
-            </button>
-            <button type="button" class="btn-chip" data-scenario="yazim">
-              <span class="chip-dot dot-amber"></span>Yazım Hatalı
-            </button>
-            <button type="button" class="btn-chip" data-scenario="tekrarlayan">
-              <span class="chip-dot dot-orange"></span>Tekrarlayan Arıza
-            </button>
-            <button type="button" class="btn-chip" data-scenario="konudisi">
-              <span class="chip-dot dot-rose"></span>Konu Dışı Test
-            </button>
-          </div>
-        </div>
-
-        <div class="settings-box">
-          <div class="slider-group">
-            <div class="slider-header">
-              <label for="confidenceSlider" class="field-label">Güven Eşiği (%)</label>
-              <span id="confidenceValue" class="value-badge">%52</span>
+    <main class="main-container">
+      <!-- ==================== SEKME 1: ARIZA ANALİZİ ==================== -->
+      <section id="viewAnaliz" class="view-section" role="tabpanel" aria-labelledby="tabBtnAnaliz">
+        <div class="query-stage">
+          <div class="cream-card query-card">
+            <div class="query-card-head">
+              <div>
+                <h1 class="query-heading">Arıza Bildirimini Anlamsal Olarak Analiz Et</h1>
+                <p class="query-subtitle">Günlük dille arızayı yazın; BİLGE kurumsal katalog, SQLite geçmişi ve canlı web kaynaklarını birlikte değerlendirsin.</p>
+              </div>
+              <span id="charCounter" class="mono-tag">0 / 2000</span>
             </div>
-            <input type="range" id="confidenceSlider" class="range-control" min="20" max="85" step="1" value="52">
-            <div class="range-scale"><span>%20</span><span>Varsayılan: %52</span><span>%85</span></div>
-          </div>
 
-          <div class="slider-group">
-            <div class="slider-header">
-              <label for="repeatSlider" class="field-label">Tekrar Eşiği (%)</label>
-              <span id="repeatValue" class="value-badge">%65</span>
+            <div class="query-input-row">
+              <label for="issueTextarea" class="sr-only">Arıza Açıklaması</label>
+              <textarea
+                id="issueTextarea"
+                class="query-textarea"
+                rows="3"
+                maxlength="2000"
+                placeholder="Örn: Outlook açılmıyor, şifremi doğru girdiğim halde sürekli parola soruyor..."
+              ></textarea>
+
+              <div class="query-cta-col">
+                <button type="button" id="analyzeBtn" class="btn btn-primary btn-analyze">
+                  <span id="analyzeSpinner" class="spinner hidden" aria-hidden="true"></span>
+                  <span id="analyzeBtnText">Analiz Et</span>
+                </button>
+                <button type="button" id="clearQueryBtn" class="btn btn-ghost btn-xs">Temizle</button>
+              </div>
             </div>
-            <input type="range" id="repeatSlider" class="range-control" min="40" max="90" step="1" value="65">
-            <div class="range-scale"><span>%40</span><span>Varsayılan: %65</span><span>%90</span></div>
+
+            <!-- Benzerlik Eşiği Kaydırıcısı ve Web Modu -->
+            <div class="query-controls-row">
+              <div class="threshold-control">
+                <label for="thresholdSlider" class="control-label">
+                  Benzerlik Eşiği <strong id="thresholdValue" class="threshold-num">%52</strong>
+                </label>
+                <input
+                  type="range"
+                  id="thresholdSlider"
+                  class="brutal-range"
+                  min="20"
+                  max="85"
+                  step="1"
+                  value="52"
+                >
+              </div>
+
+              <div class="mode-control">
+                <label for="webModeSelect" class="control-label">Web Desteği</label>
+                <select id="webModeSelect" class="field-select">
+                  <option value="oto" selected>Otomatik Yedek</option>
+                  <option value="zorunlu">Her Zaman Web Ara</option>
+                  <option value="kapali">Yalnızca Yerel Katalog</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4 Tek Tık Örnek Sorgu Çipi -->
+            <div class="examples-row" id="exampleChips" aria-label="Örnek Sorgular">
+              <span class="examples-label">Örnekler:</span>
+              <button type="button" class="chip-btn" data-example="outlook">Outlook şifre döngüsü</button>
+              <button type="button" class="chip-btn" data-example="coklu">VPN + Yazıcı (Çift Sorun)</button>
+              <button type="button" class="chip-btn" data-example="docker">Docker port 8080 (Web)</button>
+              <button type="button" class="chip-btn" data-example="kapsamdisi">Kapsam dışı test</button>
+            </div>
           </div>
 
-          <div class="select-group">
-            <label for="topKSelect" class="field-label">Gösterilecek Çözüm Sayısı (top_k)</label>
-            <select id="topKSelect" class="select-control">
-              <option value="1">1 çözüm kartı</option>
-              <option value="2">2 çözüm kartı</option>
-              <option value="3" selected>3 çözüm kartı (Varsayılan)</option>
-              <option value="4">4 çözüm kartı</option>
-              <option value="5">5 çözüm kartı</option>
-            </select>
+          <!-- Yükleniyor Kartı -->
+          <div id="analysisLoadingCard" class="white-card loading-card hidden" aria-live="polite">
+            <div class="loader-box" aria-hidden="true"></div>
+            <div>
+              <strong>BİLGE modeli sorguyu analiz ediyor...</strong>
+              <p>Kurumsal katalog, SQLite geçmiş kayıtları ve gerekirse canlı web kaynakları değerlendiriliyor.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="action-bar">
-          <div class="web-mode-control">
-            <label for="webModeSelect" class="web-mode-label">Canlı Web Destekli Ara</label>
-            <select id="webModeSelect" class="select-control select-compact" aria-label="Canlı Web Destekli Ara Modu">
-              <option value="oto" selected>Otomatik Yedek</option>
-              <option value="zorunlu">Her Zaman Web'de de Ara</option>
-              <option value="kapali">Kapalı (Yalnızca Yerel)</option>
-            </select>
-          </div>
-          <div class="action-row">
-            <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg">
-              <span class="spinner hidden" id="analyzeSpinner" aria-hidden="true"></span>
-              <span id="analyzeBtnText">Arızayı Analiz Et</span>
-            </button>
-            <button type="button" id="clearInputBtn" class="btn btn-ghost">Temizle</button>
-          </div>
+          <!-- Beyaz Sonuç Kartı (Yalnızca analiz yapıldığında görünür) -->
+          <div id="analysisResultCard" class="white-card result-card hidden" aria-live="polite"></div>
         </div>
       </section>
 
-      <!-- 3. Sağ Panel: Analiz Sonuçları -->
-      <section class="panel results-panel" aria-labelledby="resultsPanelHeading">
-        <div class="panel-header">
-          <div>
-            <h2 id="resultsPanelHeading">Analiz Sonuçları</h2>
-            <p class="panel-subtitle">Anlamsal eşleşme skorları, çözüm adımları, kategori dağılımı ve karşılaştırma.</p>
+      <!-- ==================== SEKME 2: KAYITLAR & KATALOG ==================== -->
+      <section id="viewKayitlar" class="view-section hidden" role="tabpanel" aria-labelledby="tabBtnKayitlar">
+        <div class="subtab-bar" role="tablist" aria-label="Kayıtlar ve Katalog Alt Sekmeleri">
+          <button
+            type="button"
+            id="subTabTicketsBtn"
+            class="subtab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelTickets"
+            data-subtab="tickets"
+          >
+            Destek Kayıtları (SQLite)
+            <span id="ticketsCountPill" class="count-pill">0</span>
+          </button>
+          <button
+            type="button"
+            id="subTabCatalogBtn"
+            class="subtab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelCatalog"
+            data-subtab="catalog"
+          >
+            Arıza Kataloğu
+            <span id="catalogCountPill" class="count-pill">40</span>
+          </button>
+        </div>
+
+        <!-- Alt Sekme 1: Destek Kayıtları (SQLite) -->
+        <div id="panelTickets" class="subpanel" role="tabpanel" aria-labelledby="subTabTicketsBtn">
+          <div class="cream-card ticket-form-card">
+            <div class="section-head">
+              <div>
+                <h2>Yeni Destek Kaydı Ekle</h2>
+                <p>Eklenen kayıt doğrudan SQLite (<code>gecmis_kayitlar.db</code>) veritabanına ve anlamsal tekrar matrisine işlenir.</p>
+              </div>
+              <span id="ticketStorageTag" class="mono-tag">SQLite</span>
+            </div>
+
+            <form id="newTicketForm" class="ticket-form" novalidate>
+              <div class="form-col-wide">
+                <label for="ticketDescInput" class="control-label">Arıza Açıklaması</label>
+                <input
+                  type="text"
+                  id="ticketDescInput"
+                  class="field-input"
+                  maxlength="2000"
+                  placeholder="Örn: İkinci kattaki ağ yazıcısı kuyrukta takılı kalıyor..."
+                  required
+                >
+              </div>
+              <div>
+                <label for="ticketCategorySelect" class="control-label">Kategori</label>
+                <select id="ticketCategorySelect" class="field-select"></select>
+              </div>
+              <div>
+                <label for="ticketSolutionInput" class="control-label">Çözüm Kart ID</label>
+                <input
+                  type="text"
+                  id="ticketSolutionInput"
+                  class="field-input"
+                  placeholder="Örn: YAZ-001"
+                  maxlength="32"
+                >
+              </div>
+              <div>
+                <label for="ticketStatusSelect" class="control-label">Durum</label>
+                <select id="ticketStatusSelect" class="field-select">
+                  <option value="Çözüldü" selected>Çözüldü</option>
+                  <option value="Teknisyene Aktarıldı">Teknisyene Aktarıldı</option>
+                  <option value="Açık">Açık</option>
+                </select>
+              </div>
+              <div class="form-submit-wrap">
+                <button type="submit" id="submitTicketBtn" class="btn btn-primary">SQLite'a Kaydet</button>
+              </div>
+            </form>
+            <div id="ticketFormFeedback" class="inline-feedback hidden" aria-live="polite"></div>
           </div>
-          <span id="lastDecisionPill" class="pill pill-muted hidden"></span>
+
+          <div class="white-card list-card">
+            <div class="section-head">
+              <div>
+                <h2>Canlı SQLite Destek Kayıtları</h2>
+                <p><code>GET /ticketlar</code> üzerinden yeniden eskiye sıralı olarak yüklenir.</p>
+              </div>
+              <div class="head-actions">
+                <button type="button" id="refreshTicketsBtn" class="btn btn-secondary btn-sm">Yenile</button>
+                <button type="button" id="exportTicketsCsvBtn" class="btn btn-ghost btn-sm">CSV İndir</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Tarih</th>
+                    <th>Açıklama</th>
+                    <th>Kategori</th>
+                    <th>Çözüm ID</th>
+                    <th>Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketsTableBody">
+                  <tr class="empty-row">
+                    <td colspan="6">Kayıtları görüntülemek için API bağlantısı bekleniyor.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <!-- Başlangıç Boş Durumu -->
-        <div id="emptyResultsState" class="empty-state">
-          <div class="empty-icon" aria-hidden="true">&#9881;</div>
-          <h3>Henüz bir analiz çalıştırılmadı</h3>
-          <p>
-            Üst çubuğa Google Colab üzerinden aldığınız <strong>Cloudflare Tunnel</strong> adresini yapıştırıp
-            bağlantıyı test edin; ardından sol panelden bir arıza açıklaması girerek anlamsal eşleştirmeyi başlatın.
-          </p>
-        </div>
+        <!-- Alt Sekme 2: Arıza Kataloğu (40 Kart) -->
+        <div id="panelCatalog" class="subpanel hidden" role="tabpanel" aria-labelledby="subTabCatalogBtn">
+          <div class="white-card catalog-toolbar">
+            <div class="catalog-search-row">
+              <label for="catalogSearchInput" class="sr-only">Katalogda ara</label>
+              <input
+                type="search"
+                id="catalogSearchInput"
+                class="field-input catalog-search-input"
+                placeholder="Başlık, kart ID (ör. YAZ-001), belirti veya anahtar kelime ara..."
+              >
+              <span id="catalogMatchCount" class="mono-tag">0 / 0 kart</span>
+              <button type="button" id="refreshCatalogBtn" class="btn btn-secondary btn-sm">Yenile</button>
+            </div>
+            <div id="catalogCategoryFilters" class="category-filter-row" aria-label="Kategori Filtreleri"></div>
+          </div>
 
-        <!-- Yükleniyor Durumu -->
-        <div id="loadingResultsState" class="loading-state hidden" aria-live="polite">
-          <div class="loader-ring" aria-hidden="true"></div>
-          <h3>BİLGE Embedding modeli metni analiz ediyor...</h3>
-          <p>Çözüm kataloğu, kategori prototipleri ve geçmiş destek kayıtları kosinüs benzerliğiyle taranıyor.</p>
+          <div id="catalogGrid" class="catalog-grid"></div>
         </div>
-
-        <!-- Dinamik Sonuç İçeriği -->
-        <div id="resultsContainer" class="results-content hidden"></div>
       </section>
     </main>
 
-    <!-- 4. Alt Bölüm: Kayıt Geçmişi ve Dışa Aktarma -->
-    <section class="panel history-panel" aria-labelledby="historyPanelHeading">
-      <div class="panel-header history-header">
-        <div class="history-title-wrap">
-          <h2 id="historyPanelHeading">Yerel Destek Kayıt Geçmişi</h2>
-          <span id="historyCountBadge" class="pill pill-sky">0 kayıt</span>
-        </div>
-        <div class="history-actions">
-          <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">CSV İndir</button>
-          <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">JSON İndir</button>
-          <button type="button" id="clearHistoryBtn" class="btn btn-danger-outline btn-sm">Geçmişi Temizle</button>
-        </div>
-      </div>
-
-      <div class="table-wrapper">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Tarih</th>
-              <th>Açıklama Özeti</th>
-              <th>Kategori</th>
-              <th>Skor</th>
-              <th>Karar / Durum</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody">
-            <tr class="empty-row">
-              <td colspan="5">Henüz kaydedilmiş destek kaydı bulunmuyor.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <footer class="app-footer">
-      <span>Çukurova Üniversitesi Kozan MYO • BL237 Yapay Zeka Uygulamaları Final Projesi</span>
-      <span>BİLGE Akıllı IT Teknik Destek ve Arıza Eşleştirici</span>
+      <span>Çukurova Üniversitesi Kozan MYO · BL237 Yapay Zeka Uygulamaları</span>
+      <span>BİLGE Akıllı IT Teknik Destek · <code>BILGEM-AI/Bilge-embedding-1B</code></span>
     </footer>
   </div>
 
   <script src="./app.js" defer></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-        var origin = window.location.origin.replace(/\/+$/, "");
-        var apiInput = document.getElementById("apiUrlInput");
-        var testBtn = document.getElementById("testConnectionBtn");
-        if (apiInput && origin && origin !== "null") {
-          apiInput.value = origin;
-          apiInput.dispatchEvent(new Event("input", { bubbles: true }));
-          if (testBtn) {
-            testBtn.click();
-          }
-        }
-      }
-    });
-  </script>
 </body>
 </html>

@@ -1,40 +1,44 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEYS = {
-    API_URL: "bilge_it_api_url",
-    HISTORY: "bilge_it_ticket_history",
-  };
-
+  const STORAGE_API_URL_KEY = "bilge_it_api_url";
   const REQUEST_TIMEOUT_MS = 30000;
 
-  // IT kapsamı dışı sorgularda önerilecek tek tıkla denenebilir 3 örnek IT sorgusu
-  const OUT_OF_SCOPE_EXAMPLES = [
-    "Outlook açılmıyor, sürekli şifre sorup duruyor",
-    "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
-    "Docker konteyneri port 8080 zaten kullanılıyor hatası veriyor",
+  const DEFAULT_CATEGORIES = [
+    "Donanım",
+    "İşletim Sistemi / İmaj",
+    "Ağ Yazıcısı",
+    "E-İmza / Sertifika",
+    "CCTV / Kamera",
+    "Ağ / İnternet / VPN",
+    "E-Posta / Ofis Uygulamaları",
   ];
 
-  // data/ariza_katalogu.json ve data/gecmis_kayitlar.json ile uyumlu 5 örnek senaryo
-  const SCENARIOS = {
-    dogrudan:
-      "Ağ yazıcısında baskı başlatıldığında kağıt tepsiden düzgün çekilmiyor, yarıda buruşuyor ve yazıcı ekranında kağıt sıkıştı uyarısı çıkıyor.",
-    parafraz:
-      "e-imza kartını takıyorum sistem hiç oralı olmuyor, evrak imzalarken de java garip hata verdi pencere açılmıyor",
-    yazim:
-      "koridordki kamra siyh ekrna düştü kayt yok goruntu gelmiyo",
-    tekrarlayan:
-      "Koridordaki ortak ağ yazıcısı açık ve ağ kablosu takılı olmasına rağmen tüm bilgisayarlarda çevrimdışı görünüyor, gönderdiğimiz belgeler kuyrukta bekliyor.",
-    konudisi:
-      "Bugün yemekhanede hangi yemekler çıkacak, öğle servisi saat kaçta başlıyor?",
+  const EXAMPLE_QUERIES = {
+    outlook: "Outlook açılmıyor, sürekli şifre sorup duruyor",
+    coklu: "Hem VPN kopuyor hem de yazıcıdan çıktı alamıyorum",
+    docker: "Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor",
+    kapsamdisi: "Bugün hava nasıl olacak, dışarı çıkayım mı?",
   };
 
-  // DOM referansları
+  const OUT_OF_SCOPE_SUGGESTIONS = [
+    "Outlook açılmıyor, sürekli şifre sorup duruyor",
+    "Ekran bir anda masmavi oldu, garip kodlar çıktı kapandı",
+    "Docker konteyneri port 8080 zaten kullaniliyor hatasi veriyor",
+  ];
+
   const dom = {
+    tabBtnAnaliz: document.getElementById("tabBtnAnaliz"),
+    tabBtnKayitlar: document.getElementById("tabBtnKayitlar"),
+    viewAnaliz: document.getElementById("viewAnaliz"),
+    viewKayitlar: document.getElementById("viewKayitlar"),
+
+    statusPillBtn: document.getElementById("statusPillBtn"),
+    statusPillText: document.getElementById("statusPillText"),
+    apiConfigBar: document.getElementById("apiConfigBar"),
     apiUrlInput: document.getElementById("apiUrlInput"),
     testConnectionBtn: document.getElementById("testConnectionBtn"),
-    connectionBadge: document.getElementById("connectionBadge"),
-    connectionMeta: document.getElementById("connectionMeta"),
+    closeApiBarBtn: document.getElementById("closeApiBarBtn"),
 
     globalAlert: document.getElementById("globalAlert"),
     globalAlertTitle: document.getElementById("globalAlertTitle"),
@@ -42,62 +46,61 @@
     closeGlobalAlertBtn: document.getElementById("closeGlobalAlertBtn"),
 
     issueTextarea: document.getElementById("issueTextarea"),
-    charCount: document.getElementById("charCount"),
-    scenarioButtons: document.getElementById("scenarioButtons"),
-    confidenceSlider: document.getElementById("confidenceSlider"),
-    confidenceValue: document.getElementById("confidenceValue"),
-    repeatSlider: document.getElementById("repeatSlider"),
-    repeatValue: document.getElementById("repeatValue"),
-    topKSelect: document.getElementById("topKSelect"),
-    webModeSelect: document.getElementById("webModeSelect"),
+    charCounter: document.getElementById("charCounter"),
     analyzeBtn: document.getElementById("analyzeBtn"),
     analyzeSpinner: document.getElementById("analyzeSpinner"),
     analyzeBtnText: document.getElementById("analyzeBtnText"),
-    clearInputBtn: document.getElementById("clearInputBtn"),
+    clearQueryBtn: document.getElementById("clearQueryBtn"),
+    thresholdSlider: document.getElementById("thresholdSlider"),
+    thresholdValue: document.getElementById("thresholdValue"),
+    webModeSelect: document.getElementById("webModeSelect"),
+    exampleChips: document.getElementById("exampleChips"),
+    analysisLoadingCard: document.getElementById("analysisLoadingCard"),
+    analysisResultCard: document.getElementById("analysisResultCard"),
 
-    lastDecisionPill: document.getElementById("lastDecisionPill"),
-    emptyResultsState: document.getElementById("emptyResultsState"),
-    loadingResultsState: document.getElementById("loadingResultsState"),
-    resultsContainer: document.getElementById("resultsContainer"),
+    subTabTicketsBtn: document.getElementById("subTabTicketsBtn"),
+    subTabCatalogBtn: document.getElementById("subTabCatalogBtn"),
+    panelTickets: document.getElementById("panelTickets"),
+    panelCatalog: document.getElementById("panelCatalog"),
+    ticketsCountPill: document.getElementById("ticketsCountPill"),
+    catalogCountPill: document.getElementById("catalogCountPill"),
+    ticketStorageTag: document.getElementById("ticketStorageTag"),
 
-    historyCountBadge: document.getElementById("historyCountBadge"),
-    historyTableBody: document.getElementById("historyTableBody"),
-    exportCsvBtn: document.getElementById("exportCsvBtn"),
-    exportJsonBtn: document.getElementById("exportJsonBtn"),
-    clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+    newTicketForm: document.getElementById("newTicketForm"),
+    ticketDescInput: document.getElementById("ticketDescInput"),
+    ticketCategorySelect: document.getElementById("ticketCategorySelect"),
+    ticketSolutionInput: document.getElementById("ticketSolutionInput"),
+    ticketStatusSelect: document.getElementById("ticketStatusSelect"),
+    submitTicketBtn: document.getElementById("submitTicketBtn"),
+    ticketFormFeedback: document.getElementById("ticketFormFeedback"),
+    refreshTicketsBtn: document.getElementById("refreshTicketsBtn"),
+    exportTicketsCsvBtn: document.getElementById("exportTicketsCsvBtn"),
+    ticketsTableBody: document.getElementById("ticketsTableBody"),
+
+    catalogSearchInput: document.getElementById("catalogSearchInput"),
+    catalogMatchCount: document.getElementById("catalogMatchCount"),
+    refreshCatalogBtn: document.getElementById("refreshCatalogBtn"),
+    catalogCategoryFilters: document.getElementById("catalogCategoryFilters"),
+    catalogGrid: document.getElementById("catalogGrid"),
   };
 
   const state = {
+    activeView: "analiz",
+    activeSubTab: "tickets",
     isAnalyzing: false,
-    isTestingConnection: false,
+    isTesting: false,
+    serverInfo: null,
     lastQuery: "",
-    lastAnalysis: null,
-    lastServerInfo: null,
+    lastResult: null,
+    tickets: [],
+    ticketsLoaded: false,
+    catalog: [],
+    categories: DEFAULT_CATEGORIES.slice(),
+    catalogLoaded: false,
+    selectedCategory: "Tümü",
   };
 
-  // Yardımcı fonksiyonlar
-  function normalizeApiUrl(rawUrl) {
-    return String(rawUrl || "").trim().replace(/\/+$/, "");
-  }
-
-  function formatScore(val) {
-    const num = Number(val);
-    if (!Number.isFinite(num)) return "0.0";
-    return Math.max(0, Math.min(100, num)).toFixed(1);
-  }
-
-  function clampPercent(val) {
-    const num = Number(val);
-    if (!Number.isFinite(num)) return 0;
-    return Math.max(0, Math.min(100, num));
-  }
-
-  function formatCosine(val) {
-    const num = Number(val);
-    if (!Number.isFinite(num)) return "0.0000";
-    return num.toFixed(4);
-  }
-
+  /* ==================== GÜVENLİ DOM & YARDIMCILAR ==================== */
   function createEl(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -111,402 +114,48 @@
     }
   }
 
-  function getUrgencyClass(urgency) {
-    const normalized = String(urgency || "").toLocaleLowerCase("tr-TR");
-    if (normalized.includes("yüksek")) return "pill pill-rose";
-    if (normalized.includes("orta")) return "pill pill-amber";
-    if (normalized.includes("düşük")) return "pill pill-emerald";
-    return "pill pill-muted";
+  function normalizeApiUrl(raw) {
+    return String(raw || "").trim().replace(/\/+$/, "");
   }
 
-  function getStatusPillClass(status) {
-    const normalized = String(status || "").toLocaleLowerCase("tr-TR");
-    if (normalized.includes("çözüldü")) return "pill pill-emerald";
-    if (normalized.includes("teknisyen") || normalized.includes("aktar")) return "pill pill-amber";
+  function turkishLower(text) {
+    return String(text || "").replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
+  }
+
+  function formatScore(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0.0";
+    return Math.max(0, Math.min(100, n)).toFixed(1);
+  }
+
+  function clampPercent(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(100, n));
+  }
+
+  function formatCosine(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0.0000";
+    return n.toFixed(4);
+  }
+
+  function getUrgencyPillClass(aciliyet) {
+    const v = turkishLower(aciliyet);
+    if (v.includes("yüksek")) return "pill pill-rose";
+    if (v.includes("orta")) return "pill pill-peach";
+    if (v.includes("düşük")) return "pill pill-mint";
+    return "pill pill-slate";
+  }
+
+  function getStatusPillClass(durum) {
+    const v = turkishLower(durum);
+    if (v.includes("çözüldü")) return "pill pill-mint";
+    if (v.includes("teknisyen") || v.includes("aktar")) return "pill pill-peach";
     return "pill pill-sky";
   }
 
-  function showGlobalError(title, message) {
-    dom.globalAlertTitle.textContent = title || "İşlem Hatası";
-    dom.globalAlertMessage.textContent = message || "Beklenmeyen bir hata oluştu.";
-    dom.globalAlert.classList.remove("hidden");
-  }
-
-  function hideGlobalError() {
-    dom.globalAlert.classList.add("hidden");
-  }
-
-  function setConnectionStatus(type, badgeText, metaItems) {
-    dom.connectionBadge.className = "status-badge";
-    if (type === "ok") {
-      dom.connectionBadge.classList.add("status-ok");
-    } else if (type === "error") {
-      dom.connectionBadge.classList.add("status-error");
-    } else if (type === "loading") {
-      dom.connectionBadge.classList.add("status-loading");
-    } else {
-      dom.connectionBadge.classList.add("status-idle");
-    }
-    dom.connectionBadge.textContent = badgeText;
-
-    clearNode(dom.connectionMeta);
-    if (Array.isArray(metaItems) && metaItems.length > 0) {
-      metaItems.forEach((item) => {
-        dom.connectionMeta.appendChild(createEl("span", "meta-chip", item));
-      });
-      dom.connectionMeta.classList.remove("hidden");
-    } else {
-      dom.connectionMeta.classList.add("hidden");
-    }
-  }
-
-  function renderServerMeta(info) {
-    if (!info) return;
-    const deviceLabel = String(info.cihaz || "BİLİNMİYOR").toUpperCase();
-    const katalogMetin =
-      typeof info.kategori_sayisi === "number"
-        ? `Katalog: ${info.katalog_sayisi ?? "-"} kart (${info.kategori_sayisi} kategori)`
-        : `Katalog: ${info.katalog_sayisi ?? "-"} kart`;
-    const meta = [
-      `Model: ${info.model || "Bilge-embedding-1B"}`,
-      `Cihaz: ${deviceLabel}`,
-      katalogMetin,
-      `Geçmiş: ${info.gecmis_sayisi ?? "-"} kayıt`,
-    ];
-    if (info.depolama) {
-      meta.push(`Depolama: ${info.depolama}`);
-    }
-    setConnectionStatus("ok", "Bağlı", meta);
-  }
-
-  function getApiUrlOrError() {
-    const cleaned = normalizeApiUrl(dom.apiUrlInput.value);
-    dom.apiUrlInput.value = cleaned;
-    if (!cleaned) {
-      showGlobalError(
-        "API Adresi Eksik",
-        "Lütfen üst bağlantı çubuğuna Google Colab üzerinden aldığınız Cloudflare Tunnel adresini girin."
-      );
-      dom.apiUrlInput.focus();
-      return null;
-    }
-    if (!/^https?:\/\/.+/i.test(cleaned)) {
-      showGlobalError(
-        "Geçersiz API Adresi",
-        "API adresi 'https://' veya 'http://' ile başlamalıdır (ör. https://ornek.trycloudflare.com)."
-      );
-      dom.apiUrlInput.focus();
-      return null;
-    }
-    saveApiUrl(cleaned);
-    return cleaned;
-  }
-
-  // Zaman aşımlı, credentials içermeyen güvenli fetch sarmalayıcısı
-  async function fetchJsonWithTimeout(url, options) {
-    const controller = new AbortController();
-    const timerId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-    try {
-      const fetchOptions = Object.assign({}, options || {}, {
-        signal: controller.signal,
-      });
-      // Güvenlik kuralı: credentials kesinlikle gönderilmez
-      delete fetchOptions.credentials;
-
-      const response = await fetch(url, fetchOptions);
-      let payload = null;
-      const contentType = response.headers.get("content-type") || "";
-
-      if (contentType.includes("application/json")) {
-        try {
-          payload = await response.json();
-        } catch (_) {
-          payload = null;
-        }
-      } else {
-        const textBody = await response.text().catch(() => "");
-        if (textBody) {
-          try {
-            payload = JSON.parse(textBody);
-          } catch (_) {
-            payload = { raw: textBody };
-          }
-        }
-      }
-
-      if (!response.ok) {
-        const serverMsg =
-          (payload && (payload.hata || payload.detail)) ||
-          (response.status === 400
-            ? "Geçersiz veya eksik istek gönderildi."
-            : response.status >= 500
-              ? "Sunucu tarafında beklenmeyen bir hata oluştu (HTTP 500)."
-              : `Sunucu HTTP ${response.status} hata kodu döndürdü.`);
-
-        const err = new Error(String(serverMsg));
-        err.status = response.status;
-        err.payload = payload;
-        throw err;
-      }
-
-      return payload;
-    } catch (error) {
-      if (error && error.name === "AbortError") {
-        const timeoutErr = new Error(
-          "İstek 30 saniye içinde yanıt vermedi (zaman aşımı). Colab sunucusunun ve tünelin çalıştığını doğrulayın."
-        );
-        timeoutErr.isTimeout = true;
-        throw timeoutErr;
-      }
-      if (error instanceof TypeError) {
-        const netErr = new Error(
-          "Sunucuya ulaşılamadı (Ağ veya CORS hatası). Cloudflare Tunnel adresinin güncel ve Colab hücresinin çalışır durumda olduğunu kontrol edin."
-        );
-        netErr.isNetwork = true;
-        throw netErr;
-      }
-      throw error;
-    } finally {
-      window.clearTimeout(timerId);
-    }
-  }
-
-  // localStorage işlemleri
-  function loadApiUrl() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.API_URL);
-      if (saved) {
-        dom.apiUrlInput.value = normalizeApiUrl(saved);
-      }
-    } catch (_) {
-      // localStorage erişim kısıtlıysa sessizce devam et
-    }
-  }
-
-  function saveApiUrl(url) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.API_URL, normalizeApiUrl(url));
-    } catch (_) {
-      // Depolama hatası göz ardı edilir
-    }
-  }
-
-  function loadHistory() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveHistory(records) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(records));
-    } catch (_) {
-      showGlobalError(
-        "Yerel Depolama Hatası",
-        "Tarayıcı yerel depolama alanı (localStorage) dolu veya kısıtlı olduğu için kayıt saklanamadı."
-      );
-    }
-  }
-
-  function addHistoryRecord(record) {
-    const list = loadHistory();
-    list.unshift(record);
-    saveHistory(list);
-    renderHistoryTable();
-  }
-
-  function getCurrentTimestamp() {
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    return (
-      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ` +
-      `${pad(now.getHours())}:${pad(now.getMinutes())}`
-    );
-  }
-
-  function getTodayDateSlug() {
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  }
-
-  // 1. Bağlantı Testi
-  async function handleTestConnection() {
-    if (state.isTestingConnection) return;
-    hideGlobalError();
-
-    const apiUrl = getApiUrlOrError();
-    if (!apiUrl) {
-      setConnectionStatus("error", "API Adresi Girilmedi");
-      return;
-    }
-
-    state.isTestingConnection = true;
-    dom.testConnectionBtn.disabled = true;
-    setConnectionStatus("loading", "Test ediliyor...");
-
-    try {
-      let data = null;
-      try {
-        data = await fetchJsonWithTimeout(`${apiUrl}/durum`, {
-          method: "GET",
-          headers: { Accept: "application/json" },
-        });
-      } catch (durumErr) {
-        if (durumErr && durumErr.status === 404) {
-          data = await fetchJsonWithTimeout(`${apiUrl}/`, {
-            method: "GET",
-            headers: { Accept: "application/json" },
-          });
-        } else {
-          throw durumErr;
-        }
-      }
-
-      if (data && data.durum === "calisiyor") {
-        state.lastServerInfo = data;
-        if (typeof data.varsayilan_esik === "number" && Number.isFinite(data.varsayilan_esik)) {
-          const synced = Math.max(20, Math.min(85, Math.round(data.varsayilan_esik)));
-          dom.confidenceSlider.value = String(synced);
-          dom.confidenceValue.textContent = `%${synced}`;
-        }
-        renderServerMeta(data);
-      } else {
-        setConnectionStatus("error", "Beklenmeyen API Yanıtı");
-        showGlobalError(
-          "Bağlantı Doğrulanamadı",
-          "Sunucudan yanıt alındı ancak beklenen 'durum: calisiyor' bilgisi dönmedi."
-        );
-      }
-    } catch (err) {
-      setConnectionStatus("error", "Bağlantı Hatası");
-      showGlobalError("API Bağlantı Hatası", err.message);
-    } finally {
-      state.isTestingConnection = false;
-      dom.testConnectionBtn.disabled = false;
-    }
-  }
-
-  // 2. Arıza Analizi
-  async function handleAnalyze() {
-    if (state.isAnalyzing) return;
-    hideGlobalError();
-
-    const apiUrl = getApiUrlOrError();
-    if (!apiUrl) return;
-
-    const aciklama = dom.issueTextarea.value.trim();
-    if (aciklama.length < 3) {
-      showGlobalError(
-        "Kısa Arıza Açıklaması",
-        "Lütfen en az 3 karakterlik bir arıza açıklaması girin."
-      );
-      dom.issueTextarea.focus();
-      return;
-    }
-
-    const webModu = (dom.webModeSelect && dom.webModeSelect.value) || "oto";
-    const payload = {
-      aciklama,
-      top_k: Number(dom.topKSelect.value) || 3,
-      esik: Number(dom.confidenceSlider.value) || 52,
-      tekrar_esigi: Number(dom.repeatSlider.value) || 65,
-      web_modu: webModu,
-      web_ara: webModu === "zorunlu",
-    };
-
-    state.isAnalyzing = true;
-    dom.analyzeBtn.disabled = true;
-    dom.analyzeSpinner.classList.remove("hidden");
-    dom.analyzeBtnText.textContent = "Analiz Ediliyor...";
-
-    dom.emptyResultsState.classList.add("hidden");
-    dom.resultsContainer.classList.add("hidden");
-    dom.loadingResultsState.classList.remove("hidden");
-    dom.lastDecisionPill.classList.add("hidden");
-
-    try {
-      const result = await fetchJsonWithTimeout(`${apiUrl}/analiz`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      state.lastQuery = aciklama;
-      state.lastAnalysis = result;
-      renderAnalysisResult(result);
-    } catch (err) {
-      dom.loadingResultsState.classList.add("hidden");
-      if (state.lastAnalysis) {
-        dom.resultsContainer.classList.remove("hidden");
-      } else {
-        dom.emptyResultsState.classList.remove("hidden");
-      }
-      const errTitle =
-        err.status === 400
-          ? "Geçersiz Girdi (HTTP 400)"
-          : err.status >= 500
-            ? "Sunucu Hatası (HTTP 500)"
-            : "Analiz Başarısız";
-      showGlobalError(errTitle, err.message);
-    } finally {
-      state.isAnalyzing = false;
-      dom.analyzeBtn.disabled = false;
-      dom.analyzeSpinner.classList.add("hidden");
-      dom.analyzeBtnText.textContent = "Arızayı Analiz Et";
-    }
-  }
-
-  function getModeMeta(data) {
-    const mode = String(data.karar_modu || "").toLowerCase();
-    if (mode === "kapsam_disi") {
-      return {
-        key: "kapsam_disi",
-        label: "IT Kapsamı Dışı Sorgu",
-        pillClass: "pill pill-orange",
-        bannerClass: "mode-header-banner mode-kapsam-disi",
-      };
-    }
-    if (mode === "hibrit_web") {
-      return {
-        key: "hibrit_web",
-        label: "Hibrit Web + BİLGE Anlamsal Sıralama",
-        pillClass: "pill pill-sky",
-        bannerClass: "mode-header-banner mode-hibrit",
-      };
-    }
-    if (mode === "kurumsal_kb") {
-      return {
-        key: "kurumsal_kb",
-        label: "Kurumsal Bilgi Tabanı",
-        pillClass: "pill pill-emerald",
-        bannerClass: "mode-header-banner mode-kurumsal",
-      };
-    }
-    // Geriye dönük uyumluluk
-    const isMatch = data.karar === "eslesme_bulundu";
-    return isMatch
-      ? {
-          key: "kurumsal_kb",
-          label: "Kurumsal Bilgi Tabanı",
-          pillClass: "pill pill-emerald",
-          bannerClass: "mode-header-banner mode-kurumsal",
-        }
-      : {
-          key: "kurumsal_kb",
-          label: "Düşük Güven — Teknisyene Aktar",
-          pillClass: "pill pill-amber",
-          bannerClass: "mode-header-banner",
-        };
-  }
-
-  function extractHostname(url) {
+  function extractHost(url) {
     try {
       return new URL(url).hostname.replace(/^www\./i, "");
     } catch (_) {
@@ -514,731 +163,885 @@
     }
   }
 
-  function buildModeBanner(data, modeMeta) {
-    const banner = createEl("div", modeMeta.bannerClass);
-    banner.appendChild(createEl("span", modeMeta.pillClass, modeMeta.label));
-    if (data.kapsam_mesaji) {
-      banner.appendChild(createEl("p", "mode-banner-text", data.kapsam_mesaji));
-    }
-    banner.appendChild(createEl("span", "pill pill-muted", `${data.gecikme_ms ?? "-"} ms`));
-    return banner;
+  function showAlert(title, message) {
+    dom.globalAlertTitle.textContent = title || "Hata";
+    dom.globalAlertMessage.textContent = message || "Beklenmeyen bir hata oluştu.";
+    dom.globalAlert.classList.remove("hidden");
   }
 
-  function buildOutOfScopeSection(data) {
-    const card = createEl("div", "out-of-scope-card");
-    card.appendChild(createEl("h3", "", "Bu Sorgu IT Teknik Destek Kapsamı Dışında"));
-    card.appendChild(
-      createEl(
-        "p",
-        "",
-        data.kapsam_mesaji ||
-          "Girilen metin kurumsal IT teknik destek kapsamı dışında kaldığı için teknik çözüm kartı veya ekip yönlendirmesi üretilmedi."
-      )
-    );
+  function hideAlert() {
+    dom.globalAlert.classList.add("hidden");
+  }
 
-    const suggWrap = createEl("div", "scope-suggestions");
-    suggWrap.appendChild(
-      createEl("div", "scope-suggestions-title", "Tek Tıkla Deneyebileceğiniz Örnek IT Sorguları")
-    );
-    const chipRow = createEl("div", "scenario-buttons");
-    OUT_OF_SCOPE_EXAMPLES.forEach((sampleText) => {
-      const chip = createEl("button", "btn-chip", sampleText);
-      chip.type = "button";
-      chip.addEventListener("click", () => {
-        dom.issueTextarea.value = sampleText;
-        updateCharCount();
-        hideGlobalError();
-        dom.issueTextarea.focus();
+  function setStatusPill(kind, text) {
+    dom.statusPillBtn.className = "status-pill";
+    if (kind === "ok") dom.statusPillBtn.classList.add("is-ok");
+    else if (kind === "error") dom.statusPillBtn.classList.add("is-error");
+    else if (kind === "loading") dom.statusPillBtn.classList.add("is-loading");
+    else dom.statusPillBtn.classList.add("is-idle");
+    dom.statusPillText.textContent = text;
+  }
+
+  function toggleApiConfigBar(forceShow) {
+    const shouldShow =
+      typeof forceShow === "boolean"
+        ? forceShow
+        : dom.apiConfigBar.classList.contains("hidden");
+    dom.apiConfigBar.classList.toggle("hidden", !shouldShow);
+    dom.statusPillBtn.setAttribute("aria-expanded", String(shouldShow));
+  }
+
+  function saveApiUrl(url) {
+    try {
+      localStorage.setItem(STORAGE_API_URL_KEY, normalizeApiUrl(url));
+    } catch (_) {
+      // Depolama kısıtlıysa sessizce devam et
+    }
+  }
+
+  function loadStoredApiUrl() {
+    try {
+      return normalizeApiUrl(localStorage.getItem(STORAGE_API_URL_KEY) || "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function getValidApiUrl() {
+    const url = normalizeApiUrl(dom.apiUrlInput.value);
+    dom.apiUrlInput.value = url;
+    if (!url) {
+      toggleApiConfigBar(true);
+      showAlert("API Adresi Gerekli", "Üst çubuktaki API Adresi alanına Colab Cloudflare Tunnel adresini girin.");
+      dom.apiUrlInput.focus();
+      return null;
+    }
+    if (!/^https?:\/\/.+/i.test(url)) {
+      toggleApiConfigBar(true);
+      showAlert("Geçersiz Adres", "API adresi 'https://' veya 'http://' ile başlamalıdır.");
+      dom.apiUrlInput.focus();
+      return null;
+    }
+    saveApiUrl(url);
+    return url;
+  }
+
+  /* ==================== GÜVENLİ FETCH (CREDENTIALS YOK) ==================== */
+  async function fetchJson(url, options) {
+    const controller = new AbortController();
+    const timerId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const opts = Object.assign({}, options || {}, { signal: controller.signal });
+      delete opts.credentials;
+
+      const resp = await fetch(url, opts);
+      let payload = null;
+      const ct = resp.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        payload = await resp.json().catch(() => null);
+      } else {
+        const rawText = await resp.text().catch(() => "");
+        if (rawText) {
+          try {
+            payload = JSON.parse(rawText);
+          } catch (_) {
+            payload = null;
+          }
+        }
+      }
+
+      if (!resp.ok) {
+        const detail =
+          (payload && (payload.hata || payload.detail)) ||
+          (resp.status === 400
+            ? "Geçersiz veya eksik istek gönderildi."
+            : resp.status === 422
+              ? "Girdi doğrulama hatası (maksimum 2000 karakter sınırı aşılmış olabilir)."
+              : resp.status >= 500
+                ? "Sunucu tarafında beklenmeyen bir hata oluştu (HTTP 500)."
+                : `Sunucu HTTP ${resp.status} hatası döndürdü.`);
+        const err = new Error(String(detail));
+        err.status = resp.status;
+        throw err;
+      }
+
+      return payload;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("İstek 30 saniye içinde yanıt vermedi (zaman aşımı).");
+      }
+      if (err instanceof TypeError) {
+        throw new Error("Sunucuya ulaşılamadı (Ağ veya CORS hatası). Colab tünelinin açık olduğunu kontrol edin.");
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timerId);
+    }
+  }
+
+  /* ==================== SUNUCU DURUMU (/durum) ==================== */
+  function updateStatusFromInfo(info) {
+    if (!info) return;
+    const rawDev = String(info.cihaz || "cpu").toLowerCase();
+    const devLabel = rawDev === "cuda" ? "T4 GPU" : rawDev.toUpperCase();
+    const kartSayisi = info.katalog_sayisi ?? 40;
+    const depolamaKisa = String(info.depolama || "SQLite").split(" ")[0];
+    setStatusPill("ok", `${devLabel} · ${kartSayisi} Kart · ${depolamaKisa}`);
+
+    if (typeof info.gecmis_sayisi === "number") {
+      dom.ticketsCountPill.textContent = String(info.gecmis_sayisi);
+    }
+    if (typeof info.katalog_sayisi === "number") {
+      dom.catalogCountPill.textContent = String(info.katalog_sayisi);
+    }
+    if (info.depolama) {
+      dom.ticketStorageTag.textContent = String(info.depolama);
+    }
+  }
+
+  async function checkServerHealth(silentOnMissingUrl) {
+    if (state.isTesting) return false;
+    const url = normalizeApiUrl(dom.apiUrlInput.value);
+    if (!url) {
+      if (!silentOnMissingUrl) getValidApiUrl();
+      return false;
+    }
+    hideAlert();
+    state.isTesting = true;
+    dom.testConnectionBtn.disabled = true;
+    setStatusPill("loading", "Bağlanıyor...");
+
+    try {
+      let info = null;
+      try {
+        info = await fetchJson(`${url}/durum`, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        });
+      } catch (err) {
+        if (err && err.status === 404) {
+          info = await fetchJson(`${url}/`, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      if (!info || info.durum !== "calisiyor") {
+        throw new Error("API beklenen 'durum: calisiyor' yanıtını döndürmedi.");
+      }
+
+      state.serverInfo = info;
+      saveApiUrl(url);
+      if (typeof info.varsayilan_esik === "number" && Number.isFinite(info.varsayilan_esik)) {
+        const synced = Math.max(20, Math.min(85, Math.round(info.varsayilan_esik)));
+        dom.thresholdSlider.value = String(synced);
+        dom.thresholdValue.textContent = `%${synced}`;
+      }
+      updateStatusFromInfo(info);
+      toggleApiConfigBar(false);
+      return true;
+    } catch (err) {
+      setStatusPill("error", "Bağlantı Hatası");
+      showAlert("Sunucu Bağlantı Hatası", err.message);
+      toggleApiConfigBar(true);
+      return false;
+    } finally {
+      state.isTesting = false;
+      dom.testConnectionBtn.disabled = false;
+    }
+  }
+
+  /* ==================== GÖRÜNÜM SEKMELERİ ==================== */
+  function switchMainView(viewName) {
+    state.activeView = viewName;
+    const isAnaliz = viewName === "analiz";
+    dom.tabBtnAnaliz.classList.toggle("is-active", isAnaliz);
+    dom.tabBtnAnaliz.setAttribute("aria-selected", String(isAnaliz));
+    dom.tabBtnKayitlar.classList.toggle("is-active", !isAnaliz);
+    dom.tabBtnKayitlar.setAttribute("aria-selected", String(!isAnaliz));
+
+    dom.viewAnaliz.classList.toggle("hidden", !isAnaliz);
+    dom.viewKayitlar.classList.toggle("hidden", isAnaliz);
+
+    if (!isAnaliz) {
+      if (state.activeSubTab === "tickets") {
+        loadTicketsFromSqlite();
+      } else {
+        loadCatalogFromApi();
+      }
+      if (!state.catalogLoaded) {
+        loadCatalogFromApi(true);
+      }
+    }
+  }
+
+  function switchSubTab(subName) {
+    state.activeSubTab = subName;
+    const isTickets = subName === "tickets";
+    dom.subTabTicketsBtn.classList.toggle("is-active", isTickets);
+    dom.subTabTicketsBtn.setAttribute("aria-selected", String(isTickets));
+    dom.subTabCatalogBtn.classList.toggle("is-active", !isTickets);
+    dom.subTabCatalogBtn.setAttribute("aria-selected", String(!isTickets));
+
+    dom.panelTickets.classList.toggle("hidden", !isTickets);
+    dom.panelCatalog.classList.toggle("hidden", isTickets);
+
+    if (isTickets) {
+      loadTicketsFromSqlite();
+    } else {
+      loadCatalogFromApi();
+    }
+  }
+
+  /* ==================== SEKME 1: ARIZA ANALİZİ (/analiz) ==================== */
+  function updateCharCounter() {
+    const len = dom.issueTextarea.value.length;
+    dom.charCounter.textContent = `${len} / 2000`;
+  }
+
+  async function handleAnalyze() {
+    if (state.isAnalyzing) return;
+    hideAlert();
+
+    const apiUrl = getValidApiUrl();
+    if (!apiUrl) return;
+
+    const aciklama = dom.issueTextarea.value.trim();
+    if (aciklama.length < 3) {
+      showAlert("Kısa Açıklama", "Lütfen en az 3 karakterlik bir arıza açıklaması girin.");
+      dom.issueTextarea.focus();
+      return;
+    }
+
+    const webModu = dom.webModeSelect.value || "oto";
+    const body = {
+      aciklama,
+      top_k: 3,
+      esik: Number(dom.thresholdSlider.value) || 52,
+      tekrar_esigi: 65.0,
+      web_modu: webModu,
+      web_ara: webModu === "zorunlu",
+    };
+
+    state.isAnalyzing = true;
+    dom.analyzeBtn.disabled = true;
+    dom.analyzeSpinner.classList.remove("hidden");
+    dom.analyzeBtnText.textContent = "Analiz...";
+    dom.analysisResultCard.classList.add("hidden");
+    dom.analysisLoadingCard.classList.remove("hidden");
+
+    try {
+      const data = await fetchJson(`${apiUrl}/analiz`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
-      chipRow.appendChild(chip);
-    });
-    suggWrap.appendChild(chipRow);
-    card.appendChild(suggWrap);
-
-    return card;
-  }
-
-  function buildMultiIssueBox(data) {
-    const box = createEl("div", "multi-issue-box");
-    const head = createEl("div", "multi-issue-head");
-    head.appendChild(createEl("strong", "", "Çoklu Sorun / İkincil Birim Uyarısı"));
-    head.appendChild(createEl("span", "pill pill-sky", `İkincil Birim: ${data.ikincil_birim}`));
-    box.appendChild(head);
-    box.appendChild(
-      createEl(
-        "p",
-        "",
-        data.coklu_sorun_mesaji ||
-          `Sorguda birden fazla teknik problem algılandı; ${data.ikincil_birim} biriminin de incelemesi önerilir.`
-      )
-    );
-    return box;
-  }
-
-  function buildWebResultsSection(data) {
-    const section = createEl("div", "web-results-section");
-    const title = createEl("div", "section-block-title");
-    title.appendChild(createEl("span", "", "İnternet Kaynakları (BİLGE ile Yeniden Sıralandı)"));
-    const items = Array.isArray(data.web_sonuclari) ? data.web_sonuclari : [];
-    title.appendChild(createEl("span", "pill pill-sky", `${items.length} kaynak`));
-    section.appendChild(title);
-
-    if (data.web_uyari) {
-      section.appendChild(createEl("div", "web-warning-note", data.web_uyari));
+      state.lastQuery = aciklama;
+      state.lastResult = data;
+      renderAnalysisResult(data);
+    } catch (err) {
+      dom.analysisLoadingCard.classList.add("hidden");
+      if (state.lastResult) {
+        dom.analysisResultCard.classList.remove("hidden");
+      }
+      showAlert("Analiz Hatası", err.message);
+    } finally {
+      state.isAnalyzing = false;
+      dom.analyzeBtn.disabled = false;
+      dom.analyzeSpinner.classList.add("hidden");
+      dom.analyzeBtnText.textContent = "Analiz Et";
     }
+  }
 
-    if (items.length > 0) {
-      const list = createEl("div", "web-results-list");
-      items.forEach((item, idx) => {
-        const card = createEl("article", "web-result-card");
+  function getModeMeta(data) {
+    const m = String(data.karar_modu || "").toLowerCase();
+    if (m === "kapsam_disi") {
+      return { key: "kapsam_disi", label: "IT Kapsamı Dışı", pillClass: "pill pill-peach" };
+    }
+    if (m === "hibrit_web") {
+      return { key: "hibrit_web", label: "Hibrit Web + BİLGE Sıralama", pillClass: "pill pill-sky" };
+    }
+    return { key: "kurumsal_kb", label: "Kurumsal Bilgi Tabanı", pillClass: "pill pill-mint" };
+  }
 
-        const top = createEl("div", "web-result-top");
-        const titleWrap = createEl("div");
-        const badgeRow = createEl("div", "solution-badges");
-        badgeRow.appendChild(createEl("span", "rank-tag", `Web #${idx + 1}`));
-        const dilKodu = String(item.dil || "").toUpperCase();
-        if (dilKodu === "EN") {
-          badgeRow.appendChild(createEl("span", "pill pill-amber", "EN — Çapraz Dilli Teknik Kaynak"));
-        } else if (dilKodu === "TR") {
-          badgeRow.appendChild(createEl("span", "pill pill-emerald", "TR"));
-        }
-        if (item.kaynak) {
-          badgeRow.appendChild(createEl("span", "pill pill-muted", item.kaynak));
-        }
-        const domain = extractHostname(item.link || "");
-        if (domain) {
-          badgeRow.appendChild(createEl("span", "web-domain-tag", domain));
-        }
-        titleWrap.appendChild(badgeRow);
-        titleWrap.appendChild(createEl("h4", "web-result-title", item.baslik || "Kaynak"));
-        top.appendChild(titleWrap);
+  async function saveQuickTicketToSqlite(aciklama, kategori, cozumId, durum, btnEl, feedbackEl) {
+    const apiUrl = getValidApiUrl();
+    if (!apiUrl) return;
 
-        const scoreBox = createEl("div", "score-summary-box");
-        scoreBox.appendChild(createEl("div", "score-big", `%${formatScore(item.skor)}`));
-        scoreBox.appendChild(
-          createEl("div", "score-cosine", `Ham kosinüs: ${formatCosine(item.ham_kosinus)}`)
-        );
-        top.appendChild(scoreBox);
-        card.appendChild(top);
+    const origText = btnEl.textContent;
+    btnEl.disabled = true;
+    btnEl.textContent = "Kaydediliyor...";
+    feedbackEl.classList.add("hidden");
 
-        const track = createEl("div", "bar-track");
-        const fill = createEl("div", "bar-fill bar-sky");
-        fill.style.width = `${clampPercent(item.skor)}%`;
-        track.appendChild(fill);
-        card.appendChild(track);
-
-        if (item.ozet) {
-          card.appendChild(createEl("p", "web-result-snippet", item.ozet));
-        }
-
-        const safeUrl = String(item.link || "").trim();
-        if (/^https?:\/\//i.test(safeUrl)) {
-          const footer = createEl("div", "web-result-footer");
-          const link = document.createElement("a");
-          link.className = "web-result-link";
-          link.href = safeUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Kaynağı Yeni Sekmede Aç ↗";
-          footer.appendChild(link);
-          card.appendChild(footer);
-        }
-
-        list.appendChild(card);
+    try {
+      const resp = await fetchJson(`${apiUrl}/ticket-ekle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aciklama,
+          kategori: kategori || "Genel IT Destek (Katalog Dışı)",
+          cozum_id: cozumId || "YOK",
+          durum: durum || "Çözüldü",
+        }),
       });
-      section.appendChild(list);
-    }
+      const tid = resp && resp.ticket_id ? String(resp.ticket_id) : "TCK";
+      btnEl.textContent = `Kaydedildi (${tid})`;
+      feedbackEl.className = "inline-feedback is-ok";
+      feedbackEl.textContent = `${tid} numarasıyla SQLite veritabanına (${resp.depolama || "gecmis_kayitlar.db"}) eklendi.`;
+      feedbackEl.classList.remove("hidden");
 
-    return section;
+      if (state.serverInfo && typeof resp.gecmis_sayisi === "number") {
+        state.serverInfo.gecmis_sayisi = resp.gecmis_sayisi;
+        updateStatusFromInfo(state.serverInfo);
+      }
+      state.ticketsLoaded = false;
+    } catch (err) {
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+      feedbackEl.className = "inline-feedback is-err";
+      feedbackEl.textContent = `SQLite kaydı başarısız: ${err.message}`;
+      feedbackEl.classList.remove("hidden");
+    }
   }
 
-  // 3. Sonuçları Güvenli DOM ile Render Etme (XSS'e karşı yalnızca textContent kullanılır)
   function renderAnalysisResult(data) {
-    dom.loadingResultsState.classList.add("hidden");
-    clearNode(dom.resultsContainer);
+    dom.analysisLoadingCard.classList.add("hidden");
+    clearNode(dom.analysisResultCard);
 
     const modeMeta = getModeMeta(data);
     const isOutOfScope = modeMeta.key === "kapsam_disi";
-    const isMatch = data.karar === "eslesme_bulundu";
-    const hasWebResults = Array.isArray(data.web_sonuclari) && data.web_sonuclari.length > 0;
-    const hasWebSection = hasWebResults || Boolean(data.web_uyari);
+    const cozumler = Array.isArray(data.cozum_onerileri) ? data.cozum_onerileri : [];
+    const webSonuclari = Array.isArray(data.web_sonuclari) ? data.web_sonuclari : [];
+    const ekip = data.onerilen_ekip || data.tahmini_kategori || "-";
+    const ikincilList = Array.isArray(data.ikincil_birimler)
+      ? data.ikincil_birimler
+      : data.ikincil_birim
+        ? [data.ikincil_birim]
+        : [];
+    const yerelAday = data.en_yakin_yerel_aday || data.en_yakin_aday;
 
-    dom.lastDecisionPill.className = modeMeta.pillClass;
-    dom.lastDecisionPill.textContent = modeMeta.label;
-    dom.lastDecisionPill.classList.remove("hidden");
+    // 1. Üst başlık şeridi
+    const header = createEl("div", "result-header");
+    const headerLeft = createEl("div", "result-header-left");
+    headerLeft.appendChild(createEl("span", modeMeta.pillClass, modeMeta.label));
+    headerLeft.appendChild(createEl("span", "mono-tag", `${data.gecikme_ms ?? "-"} ms`));
+    header.appendChild(headerLeft);
 
-    // Üst Karar Modu Bandı
-    dom.resultsContainer.appendChild(buildModeBanner(data, modeMeta));
+    const quickFeedback = createEl("div", "inline-feedback hidden");
+    if (!isOutOfScope) {
+      const quickSaveBtn = createEl("button", "btn btn-primary btn-sm", "+ SQLite'a Kaydet");
+      quickSaveBtn.type = "button";
+      const ilkKart = cozumler[0] || yerelAday;
+      const defaultDurum = cozumler.length > 0 ? "Çözüldü" : "Teknisyene Aktarıldı";
+      quickSaveBtn.addEventListener("click", () => {
+        saveQuickTicketToSqlite(
+          state.lastQuery,
+          ekip,
+          ilkKart ? ilkKart.id : "YOK",
+          defaultDurum,
+          quickSaveBtn,
+          quickFeedback
+        );
+      });
+      header.appendChild(quickSaveBtn);
+    }
+    dom.analysisResultCard.appendChild(header);
+    dom.analysisResultCard.appendChild(quickFeedback);
 
-    // Katman 1: Kapsam Dışı -> Yalnızca şık uyarı ve 3 örnek IT sorgusu (yanıltıcı IT yönlendirmesi yok)
+    if (data.kapsam_mesaji) {
+      dom.analysisResultCard.appendChild(createEl("p", "result-summary-text", data.kapsam_mesaji));
+    }
+
+    // 2. Kapsam Dışı -> Temiz uyarı + 3 örnek IT sorgusu
     if (isOutOfScope) {
-      dom.resultsContainer.appendChild(buildOutOfScopeSection(data));
-      dom.resultsContainer.classList.remove("hidden");
+      const box = createEl("div", "notice-box notice-peach");
+      box.appendChild(createEl("h3", "", "IT Teknik Destek Kapsamı Dışı Sorgu"));
+      box.appendChild(
+        createEl(
+          "p",
+          "",
+          `IT sinyali: %${formatScore(data.it_kapsam_skoru)} · Günlük sohbet sinyali: %${formatScore(data.sohbet_kapsam_skoru)}. Yanıltıcı ekip yönlendirmesi yapılmadı.`
+        )
+      );
+      const chipWrap = createEl("div", "notice-chips");
+      OUT_OF_SCOPE_SUGGESTIONS.forEach((sample) => {
+        const btn = createEl("button", "chip-btn", sample);
+        btn.type = "button";
+        btn.addEventListener("click", () => {
+          dom.issueTextarea.value = sample;
+          updateCharCounter();
+          hideAlert();
+          dom.issueTextarea.focus();
+        });
+        chipWrap.appendChild(btn);
+      });
+      box.appendChild(chipWrap);
+      dom.analysisResultCard.appendChild(box);
+      dom.analysisResultCard.classList.remove("hidden");
       return;
     }
 
-    // Katman 2 / 3: Kurumsal KB ve/veya Hibrit Web Rerank
-    if (isMatch) {
-      dom.resultsContainer.appendChild(buildSummaryGrid(data));
+    // 3. Yönlendirilen Ekip & Özet KPI şeridi
+    const kpiStrip = createEl("div", "kpi-strip");
 
-      if (data.coklu_sorun === true && data.ikincil_birim) {
-        dom.resultsContainer.appendChild(buildMultiIssueBox(data));
-      }
+    const teamBox = createEl("div", "kpi-box");
+    teamBox.appendChild(createEl("div", "kpi-label", "Yönlendirilen Ekip"));
+    const ekipMetin = ikincilList.length > 0 ? `${ekip} + ${ikincilList.join(", ")}` : ekip;
+    teamBox.appendChild(createEl("div", "kpi-val", ekipMetin));
+    kpiStrip.appendChild(teamBox);
 
-      if (
-        data.tekrarlayan_ariza === true &&
-        Array.isArray(data.benzer_gecmis_kayitlar) &&
-        data.benzer_gecmis_kayitlar.length > 0
-      ) {
-        dom.resultsContainer.appendChild(buildRecurringSection(data));
-      }
+    const scoreBox = createEl("div", "kpi-box");
+    scoreBox.appendChild(createEl("div", "kpi-label", "En Yüksek Yerel Skor"));
+    scoreBox.appendChild(createEl("div", "kpi-val", `%${formatScore(data.en_yuksek_skor)} / Eşik %${formatScore(data.esik)}`));
+    kpiStrip.appendChild(scoreBox);
 
-      dom.resultsContainer.appendChild(buildSolutionsSection(data));
+    const urgBox = createEl("div", "kpi-box");
+    urgBox.appendChild(createEl("div", "kpi-label", "Önerilen Aciliyet"));
+    const urgVal = createEl("div", "kpi-val");
+    urgVal.appendChild(createEl("span", getUrgencyPillClass(data.onerilen_aciliyet), data.onerilen_aciliyet || "Değerlendirilecek"));
+    urgBox.appendChild(urgVal);
+    kpiStrip.appendChild(urgBox);
 
-      if (hasWebSection) {
-        dom.resultsContainer.appendChild(buildWebResultsSection(data));
-      }
-    } else {
-      if (data.coklu_sorun === true && data.ikincil_birim) {
-        dom.resultsContainer.appendChild(buildMultiIssueBox(data));
-      }
+    const scopeBox = createEl("div", "kpi-box");
+    scopeBox.appendChild(createEl("div", "kpi-label", "IT Kapsam Sinyali"));
+    scopeBox.appendChild(createEl("div", "kpi-val", `%${formatScore(data.it_kapsam_skoru)}`));
+    kpiStrip.appendChild(scopeBox);
 
-      if (hasWebSection) {
-        dom.resultsContainer.appendChild(buildWebResultsSection(data));
-      }
+    dom.analysisResultCard.appendChild(kpiStrip);
 
-      dom.resultsContainer.appendChild(buildLowConfidenceSection(data));
-    }
-
-    if (Array.isArray(data.kategori_skorlari) && data.kategori_skorlari.length > 0) {
-      dom.resultsContainer.appendChild(buildCategoryDistributionCard(data.kategori_skorlari));
-    }
-
-    if (data.klasik_arama_karsilastirma) {
-      dom.resultsContainer.appendChild(buildComparisonCard(data));
-    }
-
-    dom.resultsContainer.classList.remove("hidden");
-  }
-
-  function buildSummaryGrid(data) {
-    const grid = createEl("div", "summary-grid");
-
-    // Önerilen Ekip / Kategori
-    const catCard = createEl("div", "kpi-card");
-    catCard.appendChild(createEl("div", "kpi-label", "Önerilen Ekip"));
-    catCard.appendChild(createEl("div", "kpi-value", data.onerilen_ekip || data.tahmini_kategori || "-"));
-    catCard.appendChild(createEl("div", "kpi-sub", "Birincil destek kategorisi"));
-    grid.appendChild(catCard);
-
-    // Önerilen Aciliyet
-    const urgCard = createEl("div", "kpi-card");
-    urgCard.appendChild(createEl("div", "kpi-label", "Önerilen Aciliyet"));
-    const urgWrap = createEl("div", "kpi-value");
-    urgWrap.appendChild(createEl("span", getUrgencyClass(data.onerilen_aciliyet), data.onerilen_aciliyet || "-"));
-    urgCard.appendChild(urgWrap);
-    urgCard.appendChild(createEl("div", "kpi-sub", "Öncelik sınıflandırması"));
-    grid.appendChild(urgCard);
-
-    // En Yüksek Güven
-    const scoreCard = createEl("div", "kpi-card");
-    scoreCard.appendChild(createEl("div", "kpi-label", "En Yüksek Güven"));
-    scoreCard.appendChild(createEl("div", "kpi-value", `%${formatScore(data.en_yuksek_skor)}`));
-    scoreCard.appendChild(createEl("div", "kpi-sub", `Güven eşiği: %${formatScore(data.esik)}`));
-    grid.appendChild(scoreCard);
-
-    // Yanıt Süresi
-    const latencyCard = createEl("div", "kpi-card");
-    latencyCard.appendChild(createEl("div", "kpi-label", "Yanıt Süresi"));
-    latencyCard.appendChild(createEl("div", "kpi-value", `${data.gecikme_ms ?? "-"} ms`));
-    latencyCard.appendChild(createEl("div", "kpi-sub", "Anlamsal vektör araması"));
-    grid.appendChild(latencyCard);
-
-    return grid;
-  }
-
-  function buildLowConfidenceSection(data) {
-    const card = createEl("div", "low-confidence-card");
-    const isHibrit = String(data.karar_modu || "").toLowerCase() === "hibrit_web";
-    const ekipEtiketi = data.onerilen_ekip || data.tahmini_kategori || "Genel IT Destek (Katalog Dışı)";
-    const yerelAday = data.en_yakin_yerel_aday || data.en_yakin_aday;
-
-    const header = createEl("div", "low-confidence-header");
-    header.appendChild(
-      createEl(
-        "h3",
-        "",
-        isHibrit
-          ? `Yerel Katalog Eşiği Altında — ${ekipEtiketi}`
-          : "Yeterli güven skoru sağlanamadı — Teknisyene Yönlendir"
-      )
-    );
-    header.appendChild(
-      createEl(
-        "p",
-        "",
-        isHibrit
-          ? "Sorgu yerel katalog eşiğinin altında kaldığı için alakasız bir kategori yerine Genel IT Destek (Katalog Dışı) yönlendirmesi seçildi. Aşağıdaki en yakın yerel aday yalnızca bilgi amaçlı gösterilir."
-          : "Girilen açıklama belirlenen güven eşiğinin altında kaldığı için otomatik çözüm önerilmedi. Yanlış yönlendirmeyi önlemek amacıyla kaydı doğrudan teknisyene aktarabilirsiniz."
-      )
-    );
-    card.appendChild(header);
-
-    const compareRow = createEl("div", "threshold-compare");
-
-    const statTeam = createEl("div", "threshold-stat");
-    statTeam.appendChild(createEl("span", "", "Önerilen Ekip"));
-    statTeam.appendChild(createEl("strong", "", ekipEtiketi));
-    compareRow.appendChild(statTeam);
-
-    const statMax = createEl("div", "threshold-stat");
-    statMax.appendChild(createEl("span", "", "En Yüksek Yerel Skor"));
-    statMax.appendChild(createEl("strong", "", `%${formatScore(data.en_yuksek_skor)}`));
-    compareRow.appendChild(statMax);
-
-    const statEsik = createEl("div", "threshold-stat");
-    statEsik.appendChild(createEl("span", "", "Belirlenen Güven Eşiği"));
-    statEsik.appendChild(createEl("strong", "", `%${formatScore(data.esik)}`));
-    compareRow.appendChild(statEsik);
-
-    const statTime = createEl("div", "threshold-stat");
-    statTime.appendChild(createEl("span", "", "Yanıt Süresi"));
-    statTime.appendChild(createEl("strong", "", `${data.gecikme_ms ?? "-"} ms`));
-    compareRow.appendChild(statTime);
-
-    card.appendChild(compareRow);
-
-    if (yerelAday) {
-      const aday = yerelAday;
-      const candBox = createEl("div", "candidate-box");
-
-      const candTop = createEl("div", "candidate-top");
-      const leftTags = createEl("div", "solution-badges");
-      leftTags.appendChild(
+    // 4. Çoklu Sorun Uyarısı (varsa)
+    if (data.coklu_sorun && ikincilList.length > 0) {
+      const multiBox = createEl("div", "notice-box notice-sky");
+      multiBox.appendChild(createEl("h3", "", `Çoklu Sorun Tespit Edildi — İkincil Ekip: ${ikincilList.join(", ")}`));
+      multiBox.appendChild(
         createEl(
-          "span",
-          isHibrit ? "pill pill-muted" : "pill pill-rose",
-          isHibrit ? "Bilgi Amaçlı En Yakın Yerel Aday" : "Düşük Güven Adayı"
+          "p",
+          "",
+          data.coklu_sorun_mesaji ||
+            `Birincil ekip (${ekip}) yanında ${ikincilList.join(", ")} biriminin de incelemesi önerilir.`
         )
       );
-      leftTags.appendChild(createEl("span", "code-tag", aday.id || "-"));
-      leftTags.appendChild(createEl("span", "pill pill-muted", aday.kategori || "-"));
-      candTop.appendChild(leftTags);
-
-      const rightScore = createEl("div", "score-summary-box");
-      rightScore.appendChild(createEl("div", "score-big", `%${formatScore(aday.skor)}`));
-      rightScore.appendChild(createEl("div", "score-cosine", `Ham kosinüs: ${formatCosine(aday.ham_kosinus)}`));
-      candTop.appendChild(rightScore);
-
-      candBox.appendChild(candTop);
-      candBox.appendChild(createEl("h4", "candidate-title", aday.baslik || "Aday başlığı yok"));
-
-      const track = createEl("div", "bar-track");
-      const fill = createEl("div", "bar-fill bar-muted");
-      fill.style.width = `${clampPercent(aday.skor)}%`;
-      track.appendChild(fill);
-      candBox.appendChild(track);
-
-      card.appendChild(candBox);
+      dom.analysisResultCard.appendChild(multiBox);
     }
 
-    const actions = createEl("div", "card-actions");
-    const escalateBtn = createEl("button", "btn btn-warning btn-sm", "Teknisyene Aktar (Geçmişe Kaydet)");
-    escalateBtn.type = "button";
-    const feedback = createEl("div", "card-feedback hidden");
-
-    escalateBtn.addEventListener("click", () => {
-      addHistoryRecord({
-        tarih: getCurrentTimestamp(),
-        ticket_id: "",
-        aciklama: state.lastQuery,
-        kategori: ekipEtiketi,
-        cozum_id: yerelAday ? yerelAday.id : "-",
-        skor: Number(formatScore(data.en_yuksek_skor)),
-        karar: isHibrit ? "Teknisyene Aktarıldı (Katalog Dışı)" : "Teknisyene Aktarıldı (Düşük Güven)",
+    // 5. Tekrarlayan Arıza Uyarısı (varsa)
+    if (data.tekrarlayan_ariza && Array.isArray(data.benzer_gecmis_kayitlar) && data.benzer_gecmis_kayitlar.length > 0) {
+      const recBox = createEl("div", "notice-box notice-cream");
+      recBox.appendChild(
+        createEl(
+          "h3",
+          "",
+          `Tekrarlayan Arıza Uyarısı (${data.benzer_gecmis_kayitlar.length} benzer SQLite kaydı ≥ %${formatScore(data.tekrar_esigi)})`
+        )
+      );
+      const list = createEl("div", "recurring-list");
+      data.benzer_gecmis_kayitlar.forEach((rec) => {
+        const row = createEl("div", "recurring-row");
+        const top = createEl("div", "recurring-row-top");
+        const left = createEl("div", "solution-meta");
+        left.appendChild(createEl("span", "mono-tag", rec.ticket_id || "-"));
+        left.appendChild(createEl("span", "pill pill-slate", rec.tarih || "-"));
+        left.appendChild(createEl("span", "pill pill-sky", `Çözüm: ${rec.cozum_id || "-"}`));
+        top.appendChild(left);
+        top.appendChild(createEl("strong", "", `Benzerlik: %${formatScore(rec.skor)}`));
+        row.appendChild(top);
+        row.appendChild(createEl("p", "", rec.aciklama || ""));
+        list.appendChild(row);
       });
-      escalateBtn.disabled = true;
-      feedback.className = "card-feedback card-feedback-warn";
-      feedback.textContent = `Kayıt '${ekipEtiketi}' yönlendirmesiyle yerel geçmişe eklendi.`;
-    });
-
-    actions.appendChild(escalateBtn);
-    card.appendChild(actions);
-    card.appendChild(feedback);
-
-    return card;
-  }
-
-  function buildRecurringSection(data) {
-    const box = createEl("div", "recurring-box");
-    const header = createEl("div", "recurring-header");
-    header.appendChild(
-      createEl(
-        "h3",
-        "",
-        `Tekrarlayan Arıza Uyarısı (${data.benzer_gecmis_kayitlar.length} benzer geçmiş kayıt)`
-      )
-    );
-    header.appendChild(
-      createEl("span", "pill pill-orange", `Tekrar Eşiği: ≥ %${formatScore(data.tekrar_esigi)}`)
-    );
-    box.appendChild(header);
-
-    const list = createEl("div", "recurring-list");
-    data.benzer_gecmis_kayitlar.forEach((item) => {
-      const row = createEl("div", "recurring-item");
-
-      const top = createEl("div", "recurring-item-top");
-      const meta = createEl("div", "recurring-item-meta");
-      meta.appendChild(createEl("span", "code-tag", item.ticket_id || "-"));
-      meta.appendChild(createEl("span", "pill pill-muted", item.tarih || "-"));
-      meta.appendChild(createEl("span", "pill pill-sky", `Çözüm: ${item.cozum_id || "-"}`));
-      meta.appendChild(createEl("span", getStatusPillClass(item.durum), item.durum || "Çözüldü"));
-      top.appendChild(meta);
-      top.appendChild(createEl("strong", "", `Benzerlik: %${formatScore(item.skor)}`));
-      row.appendChild(top);
-
-      row.appendChild(createEl("p", "recurring-item-desc", item.aciklama || ""));
-
-      const track = createEl("div", "bar-track");
-      const fill = createEl("div", "bar-fill bar-orange");
-      fill.style.width = `${clampPercent(item.skor)}%`;
-      track.appendChild(fill);
-      row.appendChild(track);
-
-      list.appendChild(row);
-    });
-
-    box.appendChild(list);
-    return box;
-  }
-
-  function buildSolutionsSection(data) {
-    const wrapper = createEl("div");
-    const title = createEl("div", "section-block-title");
-    title.appendChild(createEl("span", "", "Önerilen Çözüm Kartları"));
-    const count = Array.isArray(data.cozum_onerileri) ? data.cozum_onerileri.length : 0;
-    title.appendChild(createEl("span", "pill pill-sky", `${count} öneri`));
-    wrapper.appendChild(title);
-
-    const list = createEl("div", "solutions-list");
-    (data.cozum_onerileri || []).forEach((kart, index) => {
-      list.appendChild(buildSolutionCard(kart, index));
-    });
-
-    wrapper.appendChild(list);
-    return wrapper;
-  }
-
-  function buildSolutionCard(kart, index) {
-    const card = createEl("article", index === 0 ? "solution-card rank-first" : "solution-card");
-
-    // Başlık ve skor
-    const head = createEl("div", "solution-card-head");
-
-    const headLeft = createEl("div");
-    const badges = createEl("div", "solution-badges");
-    badges.appendChild(createEl("span", "rank-tag", `#${index + 1}`));
-    badges.appendChild(createEl("span", "code-tag", kart.id || "-"));
-    badges.appendChild(createEl("span", "pill pill-muted", kart.kategori || "-"));
-    badges.appendChild(createEl("span", getUrgencyClass(kart.aciliyet), `Aciliyet: ${kart.aciliyet || "-"}`));
-    headLeft.appendChild(badges);
-    headLeft.appendChild(createEl("h3", "solution-title", kart.baslik || ""));
-    head.appendChild(headLeft);
-
-    const headRight = createEl("div", "score-summary-box");
-    headRight.appendChild(createEl("div", "score-big", `%${formatScore(kart.skor)}`));
-    headRight.appendChild(createEl("div", "score-cosine", `Ham kosinüs: ${formatCosine(kart.ham_kosinus)}`));
-    head.appendChild(headRight);
-
-    card.appendChild(head);
-
-    // Skor ilerleme çubuğu
-    const barTrack = createEl("div", "bar-track");
-    const barFill = createEl("div", index === 0 ? "bar-fill bar-sky" : "bar-fill bar-emerald");
-    barFill.style.width = `${clampPercent(kart.skor)}%`;
-    barTrack.appendChild(barFill);
-    card.appendChild(barTrack);
-
-    // İşaretlenebilir çözüm adımları + canlı sayaç
-    const steps = Array.isArray(kart.cozum_adimlari) ? kart.cozum_adimlari : [];
-    const totalSteps = steps.length;
-
-    const stepsHeader = createEl("div", "steps-header");
-    stepsHeader.appendChild(createEl("span", "", "Kontrol ve Çözüm Adımları"));
-    const counterBadge = createEl("span", "steps-counter", `0/${totalSteps} adım tamamlandı`);
-    stepsHeader.appendChild(counterBadge);
-    card.appendChild(stepsHeader);
-
-    const stepsList = createEl("ul", "steps-list");
-    const checkboxes = [];
-
-    function updateStepsCounter() {
-      const doneCount = checkboxes.filter((cb) => cb.checked).length;
-      counterBadge.textContent = `${doneCount}/${totalSteps} adım tamamlandı`;
-      if (totalSteps > 0 && doneCount === totalSteps) {
-        counterBadge.classList.add("all-done");
-      } else {
-        counterBadge.classList.remove("all-done");
-      }
+      recBox.appendChild(list);
+      dom.analysisResultCard.appendChild(recBox);
     }
 
+    // 6. Kurumsal Çözüm Kartları (varsa)
+    if (cozumler.length > 0) {
+      const wrap = createEl("div");
+      const titleRow = createEl("div", "block-title-row");
+      titleRow.appendChild(createEl("h3", "block-title", "Önerilen Çözüm Kartları ve Adımlar"));
+      titleRow.appendChild(createEl("span", "mono-tag", `${cozumler.length} kart`));
+      wrap.appendChild(titleRow);
+
+      const stack = createEl("div", "solutions-stack");
+      cozumler.forEach((kart, idx) => {
+        stack.appendChild(buildSolutionItem(kart, idx));
+      });
+      wrap.appendChild(stack);
+      dom.analysisResultCard.appendChild(wrap);
+    }
+
+    // 7. Canlı Web Sonuçları ([TR]/[EN] etiketli)
+    if (webSonuclari.length > 0 || data.web_uyari) {
+      const webWrap = createEl("div");
+      const titleRow = createEl("div", "block-title-row");
+      titleRow.appendChild(createEl("h3", "block-title", "Canlı Web Sonuçları (BİLGE Anlamsal Sıralama)"));
+      titleRow.appendChild(createEl("span", "pill pill-sky", `${webSonuclari.length} kaynak`));
+      webWrap.appendChild(titleRow);
+
+      if (data.web_uyari) {
+        const warnBox = createEl("div", "notice-box notice-peach");
+        warnBox.appendChild(createEl("p", "", data.web_uyari));
+        webWrap.appendChild(warnBox);
+      }
+
+      if (webSonuclari.length > 0) {
+        const webList = createEl("div", "web-list");
+        webSonuclari.forEach((item, idx) => {
+          const card = createEl("article", "web-card");
+          const top = createEl("div", "solution-top");
+          const left = createEl("div");
+
+          const meta = createEl("div", "solution-meta");
+          meta.appendChild(createEl("span", "mono-tag", `Web #${idx + 1}`));
+          const dil = String(item.dil || "").toUpperCase();
+          if (dil === "TR") {
+            meta.appendChild(createEl("span", "pill pill-mint", "TR"));
+          } else if (dil === "EN") {
+            meta.appendChild(createEl("span", "pill pill-amber", "EN — Çapraz Dilli"));
+          }
+          if (item.kaynak) {
+            meta.appendChild(createEl("span", "pill pill-slate", item.kaynak));
+          }
+          const host = extractHost(item.link || "");
+          if (host) {
+            meta.appendChild(createEl("span", "mono-tag", host));
+          }
+          left.appendChild(meta);
+          left.appendChild(createEl("h4", "web-card-title", item.baslik || "Teknik Kaynak"));
+          top.appendChild(left);
+
+          const scoreCol = createEl("div", "score-col");
+          scoreCol.appendChild(createEl("div", "score-pct", `%${formatScore(item.skor)}`));
+          scoreCol.appendChild(createEl("div", "score-cos", `cos: ${formatCosine(item.ham_kosinus)}`));
+          top.appendChild(scoreCol);
+          card.appendChild(top);
+
+          const track = createEl("div", "bar-track");
+          const fill = createEl("div", "bar-fill is-sky");
+          fill.style.width = `${clampPercent(item.skor)}%`;
+          track.appendChild(fill);
+          card.appendChild(track);
+
+          if (item.ozet) {
+            card.appendChild(createEl("p", "web-snippet", item.ozet));
+          }
+
+          const safeHref = String(item.link || "").trim();
+          if (/^https?:\/\//i.test(safeHref)) {
+            const a = document.createElement("a");
+            a.className = "web-link";
+            a.href = safeHref;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Kaynağı Yeni Sekmede Aç ↗";
+            card.appendChild(a);
+          }
+
+          webList.appendChild(card);
+        });
+        webWrap.appendChild(webList);
+      }
+
+      dom.analysisResultCard.appendChild(webWrap);
+    }
+
+    // 8. Bilgi Amaçlı En Yakın Yerel Aday (cozum_onerileri boşsa)
+    if (cozumler.length === 0 && yerelAday) {
+      const candCard = createEl("div", "candidate-card");
+      const top = createEl("div", "solution-top");
+      const left = createEl("div");
+      const meta = createEl("div", "solution-meta");
+      meta.appendChild(createEl("span", "pill pill-slate", "Bilgi Amaçlı En Yakın Yerel Aday"));
+      meta.appendChild(createEl("span", "mono-tag", yerelAday.id || "-"));
+      meta.appendChild(createEl("span", "pill pill-peach", yerelAday.kategori || "-"));
+      left.appendChild(meta);
+      left.appendChild(createEl("h4", "candidate-title", yerelAday.baslik || "-"));
+      top.appendChild(left);
+
+      const scoreCol = createEl("div", "score-col");
+      scoreCol.appendChild(createEl("div", "score-pct", `%${formatScore(yerelAday.skor)}`));
+      scoreCol.appendChild(createEl("div", "score-cos", `cos: ${formatCosine(yerelAday.ham_kosinus)}`));
+      top.appendChild(scoreCol);
+      candCard.appendChild(top);
+
+      const track = createEl("div", "bar-track");
+      const fill = createEl("div", "bar-fill is-muted");
+      fill.style.width = `${clampPercent(yerelAday.skor)}%`;
+      track.appendChild(fill);
+      candCard.appendChild(track);
+
+      dom.analysisResultCard.appendChild(candCard);
+    }
+
+    // 9. Açılır Detay: Kategori Skorları & Klasik Arama Karşılaştırması
+    const hasCats = Array.isArray(data.kategori_skorlari) && data.kategori_skorlari.length > 0;
+    const cmp = data.klasik_arama_karsilastirma;
+    if (hasCats || cmp) {
+      const details = document.createElement("details");
+      details.className = "details-box";
+      details.appendChild(createEl("summary", "", "Kategori Skorları ve Klasik Arama (Ctrl+F) Karşılaştırması"));
+
+      const body = createEl("div", "details-body");
+      if (hasCats) {
+        const catCol = createEl("div");
+        catCol.appendChild(createEl("div", "control-label", "7 Kategori Prototip Benzerliği"));
+        data.kategori_skorlari.forEach((item, idx) => {
+          const row = createEl("div", "cat-score-row");
+          const head = createEl("div", "cat-score-head");
+          head.appendChild(createEl("span", "", item.kategori || "-"));
+          head.appendChild(createEl("span", "", `%${formatScore(item.skor)}`));
+          row.appendChild(head);
+          const track = createEl("div", "mini-track");
+          const fill = createEl("div", idx === 0 ? "mini-fill is-top" : "mini-fill");
+          fill.style.width = `${clampPercent(item.skor)}%`;
+          track.appendChild(fill);
+          row.appendChild(track);
+          catCol.appendChild(row);
+        });
+        body.appendChild(catCol);
+      }
+
+      if (cmp) {
+        const cmpCol = createEl("div");
+        cmpCol.appendChild(createEl("div", "control-label", "Klasik Kelime Arama vs. BİLGE"));
+        const ids = Array.isArray(cmp.eslesen_idleri) ? cmp.eslesen_idleri : [];
+        cmpCol.appendChild(
+          createEl(
+            "p",
+            "result-summary-text",
+            `Ctrl+F eşleşme sayısı: ${Number(cmp.eslesen_sayisi) || 0}${ids.length > 0 ? ` (${ids.join(", ")})` : ""}`
+          )
+        );
+        if (cmp.bilge_farki) {
+          const p = createEl("p", "result-summary-text", cmp.bilge_farki);
+          p.style.marginTop = "8px";
+          cmpCol.appendChild(p);
+        }
+        body.appendChild(cmpCol);
+      }
+
+      details.appendChild(body);
+      dom.analysisResultCard.appendChild(details);
+    }
+
+    dom.analysisResultCard.classList.remove("hidden");
+  }
+
+  function buildSolutionItem(kart, index) {
+    const item = createEl("article", index === 0 ? "solution-item is-primary" : "solution-item");
+
+    const top = createEl("div", "solution-top");
+    const left = createEl("div");
+    const meta = createEl("div", "solution-meta");
+    meta.appendChild(createEl("span", "mono-tag", `#${index + 1}`));
+    meta.appendChild(createEl("span", "mono-tag", kart.id || "-"));
+    meta.appendChild(createEl("span", "pill pill-slate", kart.kategori || "-"));
+    meta.appendChild(createEl("span", getUrgencyPillClass(kart.aciliyet), kart.aciliyet || "-"));
+    left.appendChild(meta);
+    left.appendChild(createEl("h4", "solution-title", kart.baslik || ""));
+    top.appendChild(left);
+
+    const scoreCol = createEl("div", "score-col");
+    scoreCol.appendChild(createEl("div", "score-pct", `%${formatScore(kart.skor)}`));
+    scoreCol.appendChild(createEl("div", "score-cos", `cos: ${formatCosine(kart.ham_kosinus)}`));
+    top.appendChild(scoreCol);
+    item.appendChild(top);
+
+    const track = createEl("div", "bar-track");
+    const fill = createEl("div", index === 0 ? "bar-fill" : "bar-fill is-mint");
+    fill.style.width = `${clampPercent(kart.skor)}%`;
+    track.appendChild(fill);
+    item.appendChild(track);
+
+    const steps = Array.isArray(kart.cozum_adimlari) ? kart.cozum_adimlari : [];
+    const stepsHead = createEl("div", "steps-head");
+    stepsHead.appendChild(createEl("span", "", "Çözüm ve Kontrol Adımları"));
+    const counter = createEl("span", "mono-tag", `0 / ${steps.length} adım`);
+    stepsHead.appendChild(counter);
+    item.appendChild(stepsHead);
+
+    const ul = createEl("ul", "steps-list");
+    const checkboxes = [];
     steps.forEach((stepText, stepIdx) => {
       const li = createEl("li");
-      const label = createEl("label", "step-item-label");
+      const label = createEl("label", "step-label");
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "step-checkbox";
-      cb.id = `step-${index}-${stepIdx}`;
-
-      const textSpan = createEl("span", "", stepText);
+      cb.id = `sol-${index}-step-${stepIdx}`;
       cb.addEventListener("change", () => {
-        label.classList.toggle("checked", cb.checked);
-        updateStepsCounter();
+        label.classList.toggle("is-done", cb.checked);
+        const done = checkboxes.filter((x) => x.checked).length;
+        counter.textContent = `${done} / ${steps.length} adım`;
       });
-
       checkboxes.push(cb);
       label.appendChild(cb);
-      label.appendChild(textSpan);
+      label.appendChild(createEl("span", "", stepText));
       li.appendChild(label);
-      stepsList.appendChild(li);
+      ul.appendChild(li);
     });
-    card.appendChild(stepsList);
+    item.appendChild(ul);
 
-    // Alt aksiyon butonları
-    const actionsRow = createEl("div", "card-actions");
-    const resolveBtn = createEl("button", "btn btn-success btn-sm", "Çözüldü Olarak Kaydet");
-    resolveBtn.type = "button";
-    const transferBtn = createEl("button", "btn btn-warning btn-sm", "Teknisyene Aktar");
-    transferBtn.type = "button";
-    const feedback = createEl("div", "card-feedback hidden");
-
-    resolveBtn.addEventListener("click", async () => {
-      resolveBtn.disabled = true;
-      transferBtn.disabled = true;
-      resolveBtn.textContent = "Kaydediliyor...";
-
-      const apiUrl = normalizeApiUrl(dom.apiUrlInput.value);
-      let serverTicketId = "";
-      let serverWarning = "";
-
-      if (apiUrl && /^https?:\/\/.+/i.test(apiUrl)) {
-        try {
-          const resp = await fetchJsonWithTimeout(`${apiUrl}/ticket-ekle`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              aciklama: state.lastQuery,
-              kategori: kart.kategori || "",
-              cozum_id: kart.id || "",
-              durum: "Çözüldü",
-            }),
-          });
-          if (resp && resp.ticket_id) {
-            serverTicketId = String(resp.ticket_id);
-          }
-          if (state.lastServerInfo && resp && typeof resp.gecmis_sayisi === "number") {
-            state.lastServerInfo.gecmis_sayisi = resp.gecmis_sayisi;
-            renderServerMeta(state.lastServerInfo);
-          }
-        } catch (err) {
-          serverWarning = err.message || "Sunucuya kaydedilemedi.";
-        }
-      } else {
-        serverWarning = "Geçerli bir API adresi tanımlı değil.";
-      }
-
-      addHistoryRecord({
-        tarih: getCurrentTimestamp(),
-        ticket_id: serverTicketId,
-        aciklama: state.lastQuery,
-        kategori: kart.kategori || "-",
-        cozum_id: kart.id || "-",
-        skor: Number(formatScore(kart.skor)),
-        karar: serverTicketId ? `Çözüldü (${serverTicketId})` : "Çözüldü (Yerel)",
-      });
-
-      resolveBtn.textContent = "Çözüldü Olarak Kaydedildi";
-      if (serverTicketId) {
-        feedback.className = "card-feedback card-feedback-ok";
-        feedback.textContent = `Sunucuya ${serverTicketId} numarasıyla eklendi ve yerel kayıt geçmişine işlendi.`;
-      } else {
-        feedback.className = "card-feedback card-feedback-warn";
-        feedback.textContent = `Sunucu kaydı tamamlanamadı (${serverWarning}). Kayıt yalnızca yerel geçmişe eklendi.`;
-      }
-    });
-
-    transferBtn.addEventListener("click", () => {
-      transferBtn.disabled = true;
-      addHistoryRecord({
-        tarih: getCurrentTimestamp(),
-        ticket_id: "",
-        aciklama: state.lastQuery,
-        kategori: kart.kategori || "-",
-        cozum_id: kart.id || "-",
-        skor: Number(formatScore(kart.skor)),
-        karar: "Teknisyene Aktarıldı",
-      });
-      transferBtn.textContent = "Teknisyene Aktarıldı";
-      feedback.className = "card-feedback card-feedback-warn";
-      feedback.textContent = `Destek kaydı (${kart.id}) 'Teknisyene Aktarıldı' durumuyla yerel geçmişe eklendi.`;
-    });
-
-    actionsRow.appendChild(resolveBtn);
-    actionsRow.appendChild(transferBtn);
-    card.appendChild(actionsRow);
-    card.appendChild(feedback);
-
-    return card;
-  }
-
-  function buildCategoryDistributionCard(kategoriSkorlari) {
-    const card = createEl("div", "analytics-card");
-    const title = createEl("div", "section-block-title");
-    title.appendChild(createEl("span", "", "Kategori Dağılımı (Prototip Benzerliği)"));
-    title.appendChild(createEl("span", "pill pill-muted", `${kategoriSkorlari.length} kategori`));
-    card.appendChild(title);
-
-    const barsWrap = createEl("div", "category-bars");
-    kategoriSkorlari.forEach((item, idx) => {
-      const row = createEl("div", "category-bar-row");
-      const head = createEl("div", idx === 0 ? "category-bar-head is-top" : "category-bar-head");
-      head.appendChild(createEl("span", "", item.kategori || "-"));
-      head.appendChild(createEl("span", "", `%${formatScore(item.skor)}`));
-      row.appendChild(head);
-
-      const track = createEl("div", "bar-track");
-      const fill = createEl("div", idx === 0 ? "bar-fill bar-sky" : "bar-fill bar-muted");
-      fill.style.width = `${clampPercent(item.skor)}%`;
-      track.appendChild(fill);
-      row.appendChild(track);
-
-      barsWrap.appendChild(row);
-    });
-
-    card.appendChild(barsWrap);
-    return card;
-  }
-
-  function buildComparisonCard(data) {
-    const cmp = data.klasik_arama_karsilastirma || {};
-    const card = createEl("div", "analytics-card");
-
-    const title = createEl("div", "section-block-title");
-    title.appendChild(createEl("span", "", "Klasik Arama (Ctrl+F) vs. BİLGE Anlamsal Eşleştirme"));
-    card.appendChild(title);
-
-    const grid = createEl("div", "comparison-grid");
-
-    // Sol sütun: Klasik arama
-    const leftCol = createEl("div", "comparison-col");
-    leftCol.appendChild(createEl("div", "comparison-col-title", "Klasik Kelime Arama (Ctrl+F)"));
-    const matchCount = Number(cmp.eslesen_sayisi) || 0;
-    leftCol.appendChild(createEl("div", "comparison-metric", `${matchCount} kart eşleşti`));
-
-    const idsWrap = createEl("div", "id-chip-list");
-    const ids = Array.isArray(cmp.eslesen_idleri) ? cmp.eslesen_idleri : [];
-    if (ids.length > 0) {
-      ids.forEach((id) => {
-        idsWrap.appendChild(createEl("span", "code-tag", id));
-      });
-    } else {
-      idsWrap.appendChild(createEl("span", "pill pill-rose", "Birebir kelime eşleşmesi yok"));
-    }
-    leftCol.appendChild(idsWrap);
-    grid.appendChild(leftCol);
-
-    // Sağ sütun: BİLGE
-    const rightCol = createEl("div", "comparison-col col-bilge");
-    rightCol.appendChild(createEl("div", "comparison-col-title", "BİLGE Vektör Eşleştirme"));
-    if (data.karar === "eslesme_bulundu" && data.en_yakin_aday) {
-      rightCol.appendChild(
-        createEl(
-          "div",
-          "comparison-metric",
-          `En İyi Eşleşme: ${data.en_yakin_aday.id} (%${formatScore(data.en_yuksek_skor)})`
-        )
+    const actions = createEl("div", "item-actions");
+    const saveBtn = createEl("button", "btn btn-secondary btn-sm", "+ SQLite'a Çözüldü Kaydet");
+    saveBtn.type = "button";
+    const feedback = createEl("div", "inline-feedback hidden");
+    saveBtn.addEventListener("click", () => {
+      saveQuickTicketToSqlite(
+        state.lastQuery,
+        kart.kategori || "",
+        kart.id || "YOK",
+        "Çözüldü",
+        saveBtn,
+        feedback
       );
-      const bilgeChips = createEl("div", "id-chip-list");
-      (data.cozum_onerileri || []).forEach((k) => {
-        bilgeChips.appendChild(createEl("span", "code-tag", `${k.id} (%${formatScore(k.skor)})`));
-      });
-      rightCol.appendChild(bilgeChips);
-    } else {
-      rightCol.appendChild(
-        createEl(
-          "div",
-          "comparison-metric",
-          `Eşik Altı Güven (%${formatScore(data.en_yuksek_skor)} < %${formatScore(data.esik)})`
-        )
-      );
-      const bilgeChips = createEl("div", "id-chip-list");
-      bilgeChips.appendChild(createEl("span", "pill pill-amber", "Otomatik öneri engellendi"));
-      rightCol.appendChild(bilgeChips);
-    }
-    grid.appendChild(rightCol);
+    });
+    actions.appendChild(saveBtn);
+    item.appendChild(actions);
+    item.appendChild(feedback);
 
-    card.appendChild(grid);
-    if (cmp.bilge_farki) {
-      card.appendChild(createEl("p", "comparison-summary", cmp.bilge_farki));
-    }
-    return card;
+    return item;
   }
 
-  // 4. Kayıt Geçmişi Tablosu ve Dışa Aktarma
-  function renderHistoryTable() {
-    const records = loadHistory();
-    dom.historyCountBadge.textContent = `${records.length} kayıt`;
-    clearNode(dom.historyTableBody);
+  /* ==================== SEKME 2 / ALT SEKME 1: SQLITE KAYITLARI ==================== */
+  function populateCategoryDropdown(categories) {
+    const prev = dom.ticketCategorySelect.value;
+    clearNode(dom.ticketCategorySelect);
+    const list = Array.isArray(categories) && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    list.forEach((cat) => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      dom.ticketCategorySelect.appendChild(opt);
+    });
+    const extraOpt = document.createElement("option");
+    extraOpt.value = "Genel IT Destek (Katalog Dışı)";
+    extraOpt.textContent = "Genel IT Destek (Katalog Dışı)";
+    dom.ticketCategorySelect.appendChild(extraOpt);
 
-    if (records.length === 0) {
-      const tr = createEl("tr", "empty-row");
-      const td = createEl("td", "", "Henüz kaydedilmiş destek kaydı bulunmuyor.");
-      td.colSpan = 5;
-      tr.appendChild(td);
-      dom.historyTableBody.appendChild(tr);
+    if (prev) {
+      dom.ticketCategorySelect.value = prev;
+    }
+  }
+
+  async function loadTicketsFromSqlite() {
+    const apiUrl = normalizeApiUrl(dom.apiUrlInput.value);
+    if (!apiUrl) {
+      renderTicketsTable([], "Kayıtları yüklemek için üst çubuktan API sunucusuna bağlanın.");
       return;
     }
 
-    records.forEach((rec) => {
+    dom.refreshTicketsBtn.disabled = true;
+    try {
+      const data = await fetchJson(`${apiUrl}/ticketlar`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
+      const rows = Array.isArray(data && data.kayitlar) ? data.kayitlar : [];
+      state.tickets = rows;
+      state.ticketsLoaded = true;
+      dom.ticketsCountPill.textContent = String(data.toplam ?? rows.length);
+      if (data.depolama) {
+        dom.ticketStorageTag.textContent = String(data.depolama);
+      }
+      renderTicketsTable(rows);
+    } catch (err) {
+      renderTicketsTable([], `SQLite kayıtları alınamadı: ${err.message}`);
+    } finally {
+      dom.refreshTicketsBtn.disabled = false;
+    }
+  }
+
+  function renderTicketsTable(rows, emptyMessage) {
+    clearNode(dom.ticketsTableBody);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      const tr = createEl("tr", "empty-row");
+      const td = createEl("td", "", emptyMessage || "SQLite veritabanında kayıt bulunmuyor.");
+      td.colSpan = 6;
+      tr.appendChild(td);
+      dom.ticketsTableBody.appendChild(tr);
+      return;
+    }
+
+    rows.forEach((rec) => {
       const tr = createEl("tr");
 
-      // Tarih
-      const tdDate = createEl("td", "history-date");
-      tdDate.appendChild(createEl("span", "", rec.tarih || "-"));
-      if (rec.ticket_id) {
-        tdDate.appendChild(createEl("span", "history-ticket-sub", rec.ticket_id));
-      }
+      const tdId = createEl("td");
+      tdId.appendChild(createEl("span", "mono-tag", rec.ticket_id || "-"));
+      tr.appendChild(tdId);
+
+      const tdDate = createEl("td", "", rec.tarih || "-");
+      tdDate.style.whiteSpace = "nowrap";
       tr.appendChild(tdDate);
 
-      // Açıklama özeti
-      const fullDesc = String(rec.aciklama || "");
-      const shortDesc = fullDesc.length > 95 ? `${fullDesc.slice(0, 92)}...` : fullDesc;
-      const tdDesc = createEl("td", "history-desc", shortDesc);
-      tdDesc.title = fullDesc;
-      tr.appendChild(tdDesc);
+      tr.appendChild(createEl("td", "", rec.aciklama || ""));
 
-      // Kategori
       const tdCat = createEl("td");
-      tdCat.appendChild(createEl("span", "pill pill-muted", rec.kategori || "-"));
+      tdCat.appendChild(createEl("span", "pill pill-slate", rec.kategori || "-"));
       tr.appendChild(tdCat);
 
-      // Skor
-      const tdScore = createEl("td", "history-score", `%${formatScore(rec.skor)}`);
-      tr.appendChild(tdScore);
+      const tdSol = createEl("td");
+      tdSol.appendChild(createEl("span", "mono-tag", rec.cozum_id || "-"));
+      tr.appendChild(tdSol);
 
-      // Karar / Durum
       const tdStatus = createEl("td");
-      const statusWrap = createEl("div", "solution-badges");
-      statusWrap.appendChild(createEl("span", getStatusPillClass(rec.karar), rec.karar || "-"));
-      if (rec.cozum_id && rec.cozum_id !== "-") {
-        statusWrap.appendChild(createEl("span", "code-tag", rec.cozum_id));
-      }
-      tdStatus.appendChild(statusWrap);
+      tdStatus.appendChild(createEl("span", getStatusPillClass(rec.durum), rec.durum || "-"));
       tr.appendChild(tdStatus);
 
-      dom.historyTableBody.appendChild(tr);
+      dom.ticketsTableBody.appendChild(tr);
     });
+  }
+
+  async function handleNewTicketSubmit(event) {
+    event.preventDefault();
+    dom.ticketFormFeedback.classList.add("hidden");
+
+    const apiUrl = getValidApiUrl();
+    if (!apiUrl) return;
+
+    const aciklama = dom.ticketDescInput.value.trim();
+    if (!aciklama) {
+      dom.ticketFormFeedback.className = "inline-feedback is-err";
+      dom.ticketFormFeedback.textContent = "Lütfen bir arıza açıklaması girin.";
+      dom.ticketFormFeedback.classList.remove("hidden");
+      dom.ticketDescInput.focus();
+      return;
+    }
+
+    dom.submitTicketBtn.disabled = true;
+    dom.submitTicketBtn.textContent = "Kaydediliyor...";
+
+    try {
+      const resp = await fetchJson(`${apiUrl}/ticket-ekle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aciklama,
+          kategori: dom.ticketCategorySelect.value || "Belirtilmedi",
+          cozum_id: dom.ticketSolutionInput.value.trim() || "YOK",
+          durum: dom.ticketStatusSelect.value || "Çözüldü",
+        }),
+      });
+      dom.ticketDescInput.value = "";
+      dom.ticketSolutionInput.value = "";
+      dom.ticketFormFeedback.className = "inline-feedback is-ok";
+      dom.ticketFormFeedback.textContent = `${resp.ticket_id} SQLite veritabanına kaydedildi ve liste güncellendi.`;
+      dom.ticketFormFeedback.classList.remove("hidden");
+
+      if (state.serverInfo && typeof resp.gecmis_sayisi === "number") {
+        state.serverInfo.gecmis_sayisi = resp.gecmis_sayisi;
+        updateStatusFromInfo(state.serverInfo);
+      }
+      await loadTicketsFromSqlite();
+    } catch (err) {
+      dom.ticketFormFeedback.className = "inline-feedback is-err";
+      dom.ticketFormFeedback.textContent = `Kayıt eklenemedi: ${err.message}`;
+      dom.ticketFormFeedback.classList.remove("hidden");
+    } finally {
+      dom.submitTicketBtn.disabled = false;
+      dom.submitTicketBtn.textContent = "SQLite'a Kaydet";
+    }
   }
 
   function escapeCsvCell(value) {
@@ -1246,102 +1049,170 @@
     return `"${str.replace(/"/g, '""')}"`;
   }
 
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function handleExportCsv() {
-    const records = loadHistory();
-    if (records.length === 0) {
-      showGlobalError("Dışa Aktarılacak Kayıt Yok", "CSV oluşturmak için önce en az bir destek kaydı ekleyin.");
+  function exportTicketsCsv() {
+    if (!state.tickets.length) {
+      showAlert("Dışa Aktarılacak Kayıt Yok", "Önce SQLite destek kayıtlarının yüklendiğinden emin olun.");
       return;
     }
-    hideGlobalError();
-
-    const headers = ["Tarih", "Ticket ID", "Açıklama", "Kategori", "Çözüm ID", "Skor (%)", "Karar / Durum"];
+    const headers = ["Ticket ID", "Tarih", "Açıklama", "Kategori", "Çözüm ID", "Durum"];
     const lines = [headers.map(escapeCsvCell).join(",")];
-
-    records.forEach((rec) => {
+    state.tickets.forEach((rec) => {
       lines.push(
-        [
-          rec.tarih || "",
-          rec.ticket_id || "",
-          rec.aciklama || "",
-          rec.kategori || "",
-          rec.cozum_id || "",
-          formatScore(rec.skor),
-          rec.karar || "",
-        ]
+        [rec.ticket_id, rec.tarih, rec.aciklama, rec.kategori, rec.cozum_id, rec.durum]
           .map(escapeCsvCell)
           .join(",")
       );
     });
-
-    // Excel'de Türkçe karakterlerin bozulmaması için UTF-8 BOM (\uFEFF) eklenir
-    const csvContent = "\uFEFF" + lines.join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    triggerDownload(blob, `bilge_destek_gecmisi_${getTodayDateSlug()}.csv`);
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bilge_sqlite_kayitlar.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function handleExportJson() {
-    const records = loadHistory();
-    if (records.length === 0) {
-      showGlobalError("Dışa Aktarılacak Kayıt Yok", "JSON oluşturmak için önce en az bir destek kaydı ekleyin.");
+  /* ==================== SEKME 2 / ALT SEKME 2: KATALOG (/katalog) ==================== */
+  async function loadCatalogFromApi(silent) {
+    const apiUrl = normalizeApiUrl(dom.apiUrlInput.value);
+    if (!apiUrl) {
+      if (!silent) renderCatalogGrid([], "Kataloğu yüklemek için üst çubuktan API sunucusuna bağlanın.");
       return;
     }
-    hideGlobalError();
 
-    const jsonContent = JSON.stringify(records, null, 2);
-    const blob = new Blob([jsonContent], { type: "application/json;charset=utf-8;" });
-    triggerDownload(blob, `bilge_destek_gecmisi_${getTodayDateSlug()}.json`);
+    dom.refreshCatalogBtn.disabled = true;
+    try {
+      const data = await fetchJson(`${apiUrl}/katalog`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
+      const kartlar = Array.isArray(data && data.kartlar) ? data.kartlar : [];
+      const kategoriler = Array.isArray(data && data.kategoriler) ? data.kategoriler : DEFAULT_CATEGORIES;
+      state.catalog = kartlar;
+      state.categories = kategoriler;
+      state.catalogLoaded = true;
+      dom.catalogCountPill.textContent = String(data.toplam ?? kartlar.length);
+      populateCategoryDropdown(kategoriler);
+      renderCategoryFilters();
+      filterAndRenderCatalog();
+    } catch (err) {
+      if (!silent) {
+        renderCatalogGrid([], `Arıza kataloğu alınamadı: ${err.message}`);
+      }
+    } finally {
+      dom.refreshCatalogBtn.disabled = false;
+    }
   }
 
-  function handleClearHistory() {
-    const records = loadHistory();
-    if (records.length === 0) return;
-    const onay = window.confirm(
-      `Yerel geçmişteki ${records.length} destek kaydının tamamı silinecek. Devam etmek istiyor musunuz?`
-    );
-    if (!onay) return;
-    saveHistory([]);
-    renderHistoryTable();
+  function renderCategoryFilters() {
+    clearNode(dom.catalogCategoryFilters);
+    const counts = {};
+    state.catalog.forEach((k) => {
+      counts[k.kategori] = (counts[k.kategori] || 0) + 1;
+    });
+
+    const items = ["Tümü"].concat(state.categories);
+    items.forEach((cat) => {
+      const count = cat === "Tümü" ? state.catalog.length : counts[cat] || 0;
+      const btn = createEl(
+        "button",
+        state.selectedCategory === cat ? "filter-chip is-active" : "filter-chip",
+        `${cat} (${count})`
+      );
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        state.selectedCategory = cat;
+        renderCategoryFilters();
+        filterAndRenderCatalog();
+      });
+      dom.catalogCategoryFilters.appendChild(btn);
+    });
   }
 
-  // Olay dinleyicileri ve başlangıç
-  function updateCharCount() {
-    const len = dom.issueTextarea.value.trim().length;
-    dom.charCount.textContent = `${len} karakter`;
+  function filterAndRenderCatalog() {
+    const q = turkishLower(dom.catalogSearchInput.value.trim());
+    const filtered = state.catalog.filter((kart) => {
+      if (state.selectedCategory !== "Tümü" && kart.kategori !== state.selectedCategory) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = turkishLower(
+        `${kart.id} ${kart.baslik} ${kart.kategori} ${kart.belirtiler} ${(kart.anahtar_kelimeler || []).join(" ")}`
+      );
+      return hay.includes(q);
+    });
+    dom.catalogMatchCount.textContent = `${filtered.length} / ${state.catalog.length} kart`;
+    renderCatalogGrid(filtered);
   }
 
+  function renderCatalogGrid(kartlar, emptyMessage) {
+    clearNode(dom.catalogGrid);
+    if (!Array.isArray(kartlar) || kartlar.length === 0) {
+      const box = createEl("div", "white-card");
+      box.style.gridColumn = "1 / -1";
+      box.appendChild(createEl("p", "result-summary-text", emptyMessage || "Arama veya kategori filtresiyle eşleşen çözüm kartı bulunamadı."));
+      dom.catalogGrid.appendChild(box);
+      return;
+    }
+
+    kartlar.forEach((kart) => {
+      const card = createEl("article", "catalog-card");
+
+      const meta = createEl("div", "solution-meta");
+      meta.appendChild(createEl("span", "mono-tag", kart.id || "-"));
+      meta.appendChild(createEl("span", "pill pill-slate", kart.kategori || "-"));
+      meta.appendChild(createEl("span", getUrgencyPillClass(kart.aciliyet), kart.aciliyet || "-"));
+      card.appendChild(meta);
+
+      card.appendChild(createEl("h3", "catalog-card-title", kart.baslik || ""));
+      card.appendChild(createEl("p", "catalog-symptoms", kart.belirtiler || ""));
+
+      const kwRow = createEl("div", "keyword-row");
+      (kart.anahtar_kelimeler || []).forEach((kw) => {
+        kwRow.appendChild(createEl("span", "kw-chip", kw));
+      });
+      card.appendChild(kwRow);
+
+      const steps = Array.isArray(kart.cozum_adimlari) ? kart.cozum_adimlari : [];
+      if (steps.length > 0) {
+        const details = document.createElement("details");
+        details.className = "catalog-steps-details";
+        details.appendChild(createEl("summary", "", `Çözüm Adımlarını Göster (${steps.length} adım)`));
+        const ol = document.createElement("ol");
+        steps.forEach((s) => {
+          ol.appendChild(createEl("li", "", s.replace(/^\d+\.\s*/, "")));
+        });
+        details.appendChild(ol);
+        card.appendChild(details);
+      }
+
+      dom.catalogGrid.appendChild(card);
+    });
+  }
+
+  /* ==================== OLAYLAR VE BAŞLATMA ==================== */
   function bindEvents() {
-    dom.apiUrlInput.addEventListener("blur", () => {
-      const cleaned = normalizeApiUrl(dom.apiUrlInput.value);
-      dom.apiUrlInput.value = cleaned;
-      saveApiUrl(cleaned);
-    });
+    dom.tabBtnAnaliz.addEventListener("click", () => switchMainView("analiz"));
+    dom.tabBtnKayitlar.addEventListener("click", () => switchMainView("kayitlar"));
 
-    dom.apiUrlInput.addEventListener("input", () => {
-      saveApiUrl(dom.apiUrlInput.value);
-    });
+    dom.subTabTicketsBtn.addEventListener("click", () => switchSubTab("tickets"));
+    dom.subTabCatalogBtn.addEventListener("click", () => switchSubTab("catalog"));
 
+    dom.statusPillBtn.addEventListener("click", () => toggleApiConfigBar());
+    dom.closeApiBarBtn.addEventListener("click", () => toggleApiConfigBar(false));
+    dom.testConnectionBtn.addEventListener("click", () => checkServerHealth(false));
     dom.apiUrlInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        handleTestConnection();
+        checkServerHealth(false);
       }
     });
 
-    dom.testConnectionBtn.addEventListener("click", handleTestConnection);
-    dom.closeGlobalAlertBtn.addEventListener("click", hideGlobalError);
+    dom.closeGlobalAlertBtn.addEventListener("click", hideAlert);
 
-    dom.issueTextarea.addEventListener("input", updateCharCount);
+    dom.issueTextarea.addEventListener("input", updateCharCounter);
     dom.issueTextarea.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
@@ -1349,47 +1220,63 @@
       }
     });
 
-    dom.scenarioButtons.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-scenario]");
+    dom.analyzeBtn.addEventListener("click", handleAnalyze);
+    dom.clearQueryBtn.addEventListener("click", () => {
+      dom.issueTextarea.value = "";
+      updateCharCounter();
+      hideAlert();
+      dom.issueTextarea.focus();
+    });
+
+    dom.thresholdSlider.addEventListener("input", () => {
+      dom.thresholdValue.textContent = `%${dom.thresholdSlider.value}`;
+    });
+
+    dom.exampleChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-example]");
       if (!btn) return;
-      const key = btn.getAttribute("data-scenario");
-      if (SCENARIOS[key]) {
-        dom.issueTextarea.value = SCENARIOS[key];
-        updateCharCount();
-        hideGlobalError();
+      const key = btn.getAttribute("data-example");
+      if (EXAMPLE_QUERIES[key]) {
+        dom.issueTextarea.value = EXAMPLE_QUERIES[key];
+        updateCharCounter();
+        hideAlert();
         dom.issueTextarea.focus();
       }
     });
 
-    dom.confidenceSlider.addEventListener("input", () => {
-      dom.confidenceValue.textContent = `%${dom.confidenceSlider.value}`;
-    });
+    dom.newTicketForm.addEventListener("submit", handleNewTicketSubmit);
+    dom.refreshTicketsBtn.addEventListener("click", loadTicketsFromSqlite);
+    dom.exportTicketsCsvBtn.addEventListener("click", exportTicketsCsv);
 
-    dom.repeatSlider.addEventListener("input", () => {
-      dom.repeatValue.textContent = `%${dom.repeatSlider.value}`;
-    });
-
-    dom.analyzeBtn.addEventListener("click", handleAnalyze);
-
-    dom.clearInputBtn.addEventListener("click", () => {
-      dom.issueTextarea.value = "";
-      updateCharCount();
-      hideGlobalError();
-      dom.issueTextarea.focus();
-    });
-
-    dom.exportCsvBtn.addEventListener("click", handleExportCsv);
-    dom.exportJsonBtn.addEventListener("click", handleExportJson);
-    dom.clearHistoryBtn.addEventListener("click", handleClearHistory);
+    dom.catalogSearchInput.addEventListener("input", filterAndRenderCatalog);
+    dom.refreshCatalogBtn.addEventListener("click", () => loadCatalogFromApi(false));
   }
 
   function init() {
-    loadApiUrl();
-    updateCharCount();
-    dom.confidenceValue.textContent = `%${dom.confidenceSlider.value}`;
-    dom.repeatValue.textContent = `%${dom.repeatSlider.value}`;
-    renderHistoryTable();
+    populateCategoryDropdown(DEFAULT_CATEGORIES);
+    renderCategoryFilters();
+    updateCharCounter();
+    dom.thresholdValue.textContent = `%${dom.thresholdSlider.value}`;
     bindEvents();
+
+    // http/https üzerinden açıldıysa window.location.origin ile otomatik bağlan; file:// ise manuel bağlantı çubuğunu göster
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      const origin = normalizeApiUrl(window.location.origin);
+      if (origin && origin !== "null") {
+        dom.apiUrlInput.value = origin;
+        saveApiUrl(origin);
+        checkServerHealth(true);
+        return;
+      }
+    }
+
+    const stored = loadStoredApiUrl();
+    if (stored) {
+      dom.apiUrlInput.value = stored;
+      checkServerHealth(true);
+    } else {
+      toggleApiConfigBar(true);
+    }
   }
 
   init();
